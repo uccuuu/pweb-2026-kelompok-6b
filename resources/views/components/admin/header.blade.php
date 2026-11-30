@@ -56,36 +56,6 @@
             <span class="material-symbols-outlined text-[22px]">label</span>
         </a>
 
-        <!-- Unit Kerja -->
-        <a
-            href="{{ url('/admin/unit-kerja') }}"
-            aria-label="Unit Kerja"
-            title="Unit Kerja"
-            @class([
-                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
-                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/unit-kerja'),
-                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/unit-kerja'),
-            ])
-            @if(request()->is('admin/unit-kerja')) aria-current="page" @endif
-        >
-            <span class="material-symbols-outlined text-[22px]">account_tree</span>
-        </a>
-
-        <!-- Pengguna / Staf -->
-        <a
-            href="{{ url('/admin/pengguna') }}"
-            aria-label="Pengguna / Staf"
-            title="Pengguna / Staf"
-            @class([
-                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
-                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/pengguna'),
-                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/pengguna'),
-            ])
-            @if(request()->is('admin/pengguna')) aria-current="page" @endif
-        >
-            <span class="material-symbols-outlined text-[22px]">group</span>
-        </a>
-
         <!-- Laporan Kerusakan -->
         <a
             href="{{ url('/admin/laporan-kerusakan') }}"
