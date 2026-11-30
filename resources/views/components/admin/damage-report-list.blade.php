@@ -126,7 +126,6 @@
         {{-- Footer --}}
         <div class="mt-6 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span class="font-label-md text-label-md text-on-surface-variant">
-                Menampilkan {{ $jumlahDitampilkan }} dari {{ $jumlahBelumSelesai }} laporan yang belum terselesaikan
             </span>
 
             <a href="{{ $linkSemua }}"
