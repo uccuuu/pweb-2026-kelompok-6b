@@ -23,7 +23,7 @@ class EnsureUserHasRole
         }
 
         if (! in_array($user->role, $roles, true)) {
-            abort(Response::HTTP_FORBIDDEN, 'Akses tidak diizinkan. Halaman ini hanya untuk Administrator.');
+            abort(Response::HTTP_FORBIDDEN, 'Akses tidak diizinkan. Anda tidak memiliki hak untuk membuka halaman ini.');
         }
 
         return $next($request);
