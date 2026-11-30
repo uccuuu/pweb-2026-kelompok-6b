@@ -4,6 +4,7 @@
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\UnitKerjaController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Staf\ScanQrController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\LaporanKerusakanController;
 
@@ -55,4 +56,14 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     // Laporan Kerusakan Inventaris
     Route::get('/laporan-kerusakan', [LaporanKerusakanController::class, 'index'])
         ->name('admin.laporan-kerusakan');
+});
+
+// Halaman Staf
+Route::prefix('staf')->middleware(['auth', 'role:staf'])->group(function () {
+
+    Route::get('/scan-qr', [ScanQrController::class, 'index'])
+        ->name('staf.scan-qr');
+
+    Route::post('/scan-qr', [ScanQrController::class, 'search'])
+        ->name('staf.scan-qr.search');
 });
