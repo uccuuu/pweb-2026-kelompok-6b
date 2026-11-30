@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\UnitKerja;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\KategoriRequest;
 use App\Models\Kategori;
@@ -16,27 +17,32 @@ class KategoriController extends Controller
      * Menampilkan daftar kategori dengan pencarian, jumlah barang, dan pagination.
      */
     public function index(Request $request): View
-    {
-        $rawQuery = $request->query('q', '');
-        $q = is_string($rawQuery) ? mb_substr(trim($rawQuery), 0, 100) : '';
+{
+    $rawQuery = $request->query('q', '');
+    $q = is_string($rawQuery) ? mb_substr(trim($rawQuery), 0, 100) : '';
 
-        $query = Kategori::query()
-            ->withCount('barangs')
-            ->orderBy('nama');
+    $query = Kategori::query()
+        ->withCount('barangs')
+        ->orderBy('nama');
 
-        if ($q !== '') {
-            // Gunakan ESCAPE '!' agar wildcard LIKE bekerja konsisten di SQLite maupun MySQL.
-            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q);
-            $query->whereRaw("nama LIKE ? ESCAPE '!'", ["%{$escaped}%"]);
-        }
-
-        $kategoris = $query->paginate(10)->withQueryString();
-
-        return view('admin.kategori.index', [
-            'kategoris' => $kategoris,
-            'q' => $q,
-        ]);
+    if ($q !== '') {
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q);
+        $query->whereRaw("nama LIKE ? ESCAPE '!'", ["%{$escaped}%"]);
     }
+
+    $kategoris = $query->paginate(10)->withQueryString();
+
+    $unitKerjas = UnitKerja::query()
+        ->withCount(['users', 'barangs'])
+        ->orderBy('nama')
+        ->get();
+
+    return view('admin.kategori', [
+        'kategoris' => $kategoris,
+        'unitKerjas' => $unitKerjas,
+        'q' => $q,
+    ]);
+}
 
     /**
      * Menampilkan formulir tambah kategori.

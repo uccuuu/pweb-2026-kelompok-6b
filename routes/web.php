@@ -1,20 +1,26 @@
+﻿<?php
 
-<?php
-
+use App\Http\Controllers\Admin\BarangController;
 use App\Http\Controllers\Admin\KategoriController;
-use App\Http\Controllers\Admin\UnitKerjaController;
 use App\Http\Controllers\Admin\LaporanKerusakanController;
+use App\Http\Controllers\Admin\QrCodeController;
+use App\Http\Controllers\Admin\UnitKerjaController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Staf\ScanQrController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Staf\BarangController as StafBarangController;
 
 // Halaman utama
 Route::get('/', function () {
-    if (auth()->check() && auth()->user()->isAdmin()) {
+    if (!auth()->check()) {
+        return redirect()->route('login');
+    }
+
+    if (auth()->user()->isAdmin()) {
         return redirect()->route('admin.dashboard');
     }
 
-    return view('welcome');
+    return redirect()->route('staf.scan-qr');
 })->name('home');
 
 // Autentikasi Pengguna
@@ -39,8 +45,29 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
         ->name('admin.dashboard');
 
     // Katalog Inventaris
-    Route::view('/katalog', 'admin.katalog')
+    Route::get('/katalog', [BarangController::class, 'index'])
         ->name('admin.katalog');
+
+        Route::get('/barang/{barang}/qr', [QrCodeController::class, 'show'])
+    ->name('admin.barang.qr');
+
+   // Tambah Barang
+Route::get('/barang/create', [BarangController::class, 'create'])
+    ->name('admin.barang.create');
+
+Route::post('/barang', [BarangController::class, 'store'])
+    ->name('admin.barang.store');
+
+// Edit Barang
+Route::get('/barang/{barang}/edit', [BarangController::class, 'edit'])
+    ->name('admin.barang.edit');
+
+Route::put('/barang/{barang}', [BarangController::class, 'update'])
+    ->name('admin.barang.update');
+
+    // Hapus Barang
+Route::delete('/barang/{barang}', [BarangController::class, 'destroy'])
+    ->name('admin.barang.destroy');
 
     // Manajemen Unit Kerja
     Route::resource('unit-kerja', UnitKerjaController::class)
@@ -59,11 +86,15 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
         ->name('admin.laporan-kerusakan');
 });
 
+// Detail Barang dari QR Code (Publik)
+Route::get('/staf/barang/{token}', [StafBarangController::class, 'show'])
+    ->name('barang.qr.show');
+
 // Halaman Staf
 Route::prefix('staf')->middleware(['auth', 'role:staf'])->group(function () {
 
     // Barang Saya
-    Route::view('/barang-saya', 'staf.barang-saya')
+    Route::get('/barang-saya', [StafBarangController::class, 'index'])
         ->name('staf.barang-saya');
 
     // Scan QR Code

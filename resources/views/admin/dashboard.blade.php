@@ -33,11 +33,12 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">
-                        <button type="button"
+                        <a href="{{ route('admin.barang.create') }}"
                             class="flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg font-bold shadow-[0_8px_20px_-3px_rgba(103,112,0,0.25)] hover:brightness-105 active:scale-95 transition-all">
+
                             <span class="material-symbols-outlined text-[20px]">add</span>
                             <span>Tambah Barang</span>
-                        </button>
+                        </a>
                     </div>
                 </div>
 

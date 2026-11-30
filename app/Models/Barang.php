@@ -22,48 +22,39 @@ class Barang extends Model
         'kondisi',
         'jenis_penggunaan',
         'lokasi_penempatan',
+        'tanggal_perolehan',
+        'deskripsi',
         'foto',
         'qr_token',
     ];
 
-    // ─── Relasi ──────────────────────────────────────────────────────────────
+    protected function casts(): array
+    {
+        return [
+            'tanggal_perolehan' => 'date',
+        ];
+    }
 
-    /**
-     * Setiap barang termasuk dalam satu kategori.
-     */
     public function kategori(): BelongsTo
     {
         return $this->belongsTo(Kategori::class);
     }
 
-    /**
-     * Setiap barang ditugaskan ke satu staf penanggung jawab (PIC).
-     * Menggunakan alias 'pic' agar lebih ekspresif saat dipakai di Controller/View.
-     */
     public function pic(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /**
-     * Setiap barang dimiliki oleh satu unit kerja.
-     */
     public function unitKerja(): BelongsTo
     {
         return $this->belongsTo(UnitKerja::class);
     }
 
-    /**
-     * Satu barang dapat memiliki banyak laporan penemuan publik.
-     */
     public function laporanPenemuans(): HasMany
     {
         return $this->hasMany(LaporanPenemuan::class);
     }
 
-    /**
-     * Satu barang dapat memiliki banyak laporan kerusakan.
-     */
     public function laporanKerusakans(): HasMany
     {
         return $this->hasMany(LaporanKerusakan::class);

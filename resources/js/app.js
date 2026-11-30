@@ -1,5 +1,42 @@
 import './bootstrap';
 import { Html5Qrcode } from 'html5-qrcode';
+import QRCode from 'qrcode';
+
+window.openQrModal = async function (sku, title, url) {
+    const modal = document.getElementById('qr-modal');
+    const content = document.getElementById('qr-modal-content');
+    const canvas = document.getElementById('qr-code-canvas');
+
+    if (!modal || !content || !canvas) return;
+
+    document.getElementById('modal-sku').textContent = sku;
+    document.getElementById('modal-title').textContent = title;
+
+    try {
+        await QRCode.toCanvas(canvas, url, {
+            width: 192,
+            margin: 2,
+            errorCorrectionLevel: 'H',
+            color: {
+                dark: '#151C27',
+                light: '#FFFFFF',
+            },
+        });
+    } catch (error) {
+        console.error('Gagal menghasilkan QR Code:', error);
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    document.body.style.overflow = 'hidden';
+
+    requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+        content.classList.remove('scale-95');
+        content.classList.add('scale-100');
+    });
+};
 
 // QR Modal
 document.addEventListener('DOMContentLoaded', () => {
