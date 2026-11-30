@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\UnitKerjaController;
 use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
@@ -48,4 +49,10 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
         ->except(['show'])
         ->parameters(['unit-kerja' => 'unitKerja'])
         ->names('admin.unit-kerja');
+
+    // Manajemen Kategori Barang (PBI-08)
+    Route::resource('kategori', KategoriController::class)
+        ->except(['show'])
+        ->parameters(['kategori' => 'kategori'])
+        ->names('admin.kategori');
 });
