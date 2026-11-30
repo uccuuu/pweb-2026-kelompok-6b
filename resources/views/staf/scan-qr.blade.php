@@ -10,11 +10,6 @@
         {{-- Judul Halaman --}}
         <div class="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div class="flex flex-col gap-2">
-                <div class="inline-flex items-center gap-2 self-start rounded-full bg-secondary/10 px-3.5 py-1 text-label-sm font-bold uppercase tracking-widest text-secondary">
-                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-secondary"></span>
-                    Pemindaian Cepat Aset
-                </div>
-
                 <h1 class="text-headline-lg font-bold tracking-tight text-on-surface">
                     Scan QR Code Inventaris
                 </h1>
@@ -22,20 +17,6 @@
                 <p class="max-w-2xl text-body-md text-on-surface-variant">
                     Arahkan kamera ke label QR Code pada fisik barang inventaris untuk membuka informasi barang, melihat PIC, atau melaporkan kerusakan.
                 </p>
-            </div>
-
-            <div class="flex items-center gap-3 self-start rounded-full bg-surface-container-lowest px-4 py-2.5 shadow-sm md:self-auto">
-                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
-                    <span class="material-symbols-outlined">qr_code_scanner</span>
-                </div>
-                <div>
-                    <p class="text-label-sm uppercase tracking-wider text-on-surface-variant">
-                        Status Pemindai
-                    </p>
-                    <p id="scanner-status" class="text-label-md font-semibold text-on-surface">
-                        Kamera belum diaktifkan
-                    </p>
-                </div>
             </div>
         </div>
 
@@ -115,17 +96,6 @@
                             <span class="material-symbols-outlined text-lg">flip_camera_ios</span>
                             Beralih Kamera
                         </button>
-                    </div>
-
-                    {{-- Informasi Privasi --}}
-                    <div class="mt-4 flex items-start gap-3 rounded-xl bg-surface-container-low/70 px-4 py-3">
-                        <span class="material-symbols-outlined mt-0.5 shrink-0 text-xl text-secondary">
-                            security
-                        </span>
-                        <p class="text-body-sm text-on-surface-variant">
-                            <strong>Keamanan dan Privasi:</strong>
-                            Kamera hanya digunakan untuk membaca QR Code melalui browser. Rekaman video tidak disimpan sebagai data inventaris.
-                        </p>
                     </div>
                 </div>
             </section>

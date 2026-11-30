@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Barang;
 use Illuminate\Support\Facades\Storage;
 
+
 class BarangController extends Controller
 {
     public function index()

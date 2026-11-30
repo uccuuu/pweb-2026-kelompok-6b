@@ -69,12 +69,12 @@
                         </form>
 
                         <!-- Add Button -->
-                        <button type="button"
+                        <a href="{{ route('admin.barang.create') }}"
                             class="flex items-center gap-2 bg-primary-container text-on-primary-container px-5 py-2.5 rounded-full font-label-lg text-label-lg shadow-md hover:opacity-95 transition-transform hover:scale-[1.02] active:scale-[0.98]">
 
                             <span class="material-symbols-outlined text-[20px]">add</span>
                             <span>Tambah Barang</span>
-                        </button>
+                        </a>
 
                     </div>
                 </div>

@@ -29,7 +29,9 @@
 >
 
 
-    @include('components.admin.header')
+    @if (request()->is('admin/dashboard') || request()->is('admin/katalog') || request()->is('admin/kategori') || request()->is('admin/laporan-kerusakan'))
+        @include('components.admin.header')
+    @endif
 
     @yield('content')
 
