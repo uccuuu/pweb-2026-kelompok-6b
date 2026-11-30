@@ -14,31 +14,32 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
-    'name',
-    'email',
-    'password',
-    'role',
-    'unit_kerja_id',
-    'jabatan',
-    'foto',
-    'foto_position',
-    'foto_position_y',
-];
-
-protected $hidden = [
-    'password',
-    'remember_token',
-];
-
-protected function casts(): array
-{
-    return [
-        'email_verified_at' => 'datetime',
-        'password' => 'hashed',
-        'foto_position' => 'integer',
-        'foto_position_y' => 'integer',
+        'name',
+        'email',
+        'password',
+        'role',
+        'unit_kerja_id',
+        'jabatan',
+        'foto',
+        'foto_position',
+        'foto_position_y',
+        'nomor_whatsapp',
     ];
-}
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'foto_position' => 'integer',
+            'foto_position_y' => 'integer',
+        ];
+    }
 
     /**
      * Cek apakah user adalah Admin.
