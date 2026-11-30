@@ -55,4 +55,15 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     // Laporan Kerusakan Inventaris
     Route::get('/laporan-kerusakan', [LaporanKerusakanController::class, 'index'])
         ->name('admin.laporan-kerusakan');
+    
 });
+
+// Halaman Staf
+Route::prefix('staf')->middleware(['auth', 'role:staf'])->group(function () {
+
+    // Barang Saya
+    Route::view('/barang-saya', 'staf.barang-saya')
+        ->name('staf.barang-saya');
+
+});
+
