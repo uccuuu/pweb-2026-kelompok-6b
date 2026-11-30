@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\UnitKerjaController;
 use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,4 +42,10 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     // Katalog Inventaris
     Route::view('/katalog', 'admin.katalog')
         ->name('admin.katalog');
+
+    // Manajemen Unit Kerja (PBI-07)
+    Route::resource('unit-kerja', UnitKerjaController::class)
+        ->except(['show'])
+        ->parameters(['unit-kerja' => 'unitKerja'])
+        ->names('admin.unit-kerja');
 });
