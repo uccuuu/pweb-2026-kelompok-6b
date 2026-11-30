@@ -109,52 +109,52 @@
         </div>
 
         <!-- Usage Type -->
-        <div class="flex items-center justify-between p-2.5 rounded-DEFAULT bg-surface-container-low mb-2">
+        <div class="flex items-center justify-between p-2.5 rounded-full bg-surface-container-low mb-2">
 
-            <div class="flex items-center gap-2.5 min-w-0">
+    <div class="flex items-center gap-2.5 min-w-0">
 
-                <div class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center text-secondary shrink-0">
-                    <span class="material-symbols-outlined text-[18px]">
-                        {{ $jenisIndividu ? 'person' : 'groups' }}
-                    </span>
-                </div>
-
-                <div class="flex flex-col min-w-0">
-                    <span class="font-label-sm text-label-sm text-tertiary">
-                        Jenis Penggunaan
-                    </span>
-
-                    <span class="font-label-md text-label-md font-bold text-on-surface truncate">
-                        {{ $jenisIndividu ? 'Penggunaan Individu' : 'Penggunaan Bersama' }}
-                    </span>
-                </div>
-
-            </div>
-
+        <div class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center text-secondary shrink-0">
+            <span class="material-symbols-outlined text-[18px]">
+                {{ $jenisIndividu ? 'person' : 'groups' }}
+            </span>
         </div>
+
+        <div class="flex flex-col min-w-0">
+            <span class="font-label-sm text-label-sm text-tertiary">
+                Jenis Penggunaan
+            </span>
+
+            <span class="font-label-md text-label-md font-bold text-on-surface truncate">
+                {{ $jenisIndividu ? 'Penggunaan Individu' : 'Penggunaan Bersama' }}
+            </span>
+        </div>
+
+    </div>
+
+</div>
 
         <!-- Location -->
-        <div class="flex items-center justify-between p-2.5 rounded-DEFAULT bg-surface-container-low mb-5">
+        <div class="flex items-center justify-between p-2.5 rounded-full bg-surface-container-low mb-5">
 
-            <div class="flex items-center gap-2.5 min-w-0">
+    <div class="flex items-center gap-2.5 min-w-0">
 
-                <div class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center text-secondary shrink-0">
-                    <span class="material-symbols-outlined text-[18px]">domain</span>
-                </div>
-
-                <div class="flex flex-col min-w-0">
-                    <span class="font-label-sm text-label-sm text-tertiary">
-                        Lokasi
-                    </span>
-
-                    <span class="font-label-md text-label-md font-bold text-on-surface truncate">
-                        {{ $lokasi }}
-                    </span>
-                </div>
-
-            </div>
-
+        <div class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center text-secondary shrink-0">
+            <span class="material-symbols-outlined text-[18px]">domain</span>
         </div>
+
+        <div class="flex flex-col min-w-0">
+            <span class="font-label-sm text-label-sm text-tertiary">
+                Lokasi
+            </span>
+
+            <span class="font-label-md text-label-md font-bold text-on-surface truncate">
+                {{ $lokasi }}
+            </span>
+        </div>
+
+    </div>
+
+</div>
 
     </div>
 

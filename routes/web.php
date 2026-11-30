@@ -66,6 +66,13 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     Route::view('/dashboard', 'admin.dashboard')
         ->name('admin.dashboard');
 
+        // Edit Profil
+Route::get('/profil', [AuthController::class, 'editProfile'])
+    ->name('admin.profil.edit');
+
+Route::put('/profil', [AuthController::class, 'updateProfile'])
+    ->name('admin.profil.update');
+
     // Katalog Inventaris
     Route::get('/katalog', [BarangController::class, 'index'])
         ->name('admin.katalog');

@@ -8,9 +8,12 @@ use App\Models\Kategori;
 use App\Models\UnitKerja;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+
+
 
 class BarangController extends Controller
 {
@@ -51,20 +54,33 @@ public function index()
 }
 
     public function create()
-    {
-        $kategoris = Kategori::orderBy('nama')->get();
-        $unitKerjas = UnitKerja::orderBy('nama')->get();
+{
+    $kategoris = Kategori::orderBy('nama')->get();
+    $unitKerjas = UnitKerja::orderBy('nama')->get();
 
-        $users = User::where('role', 'staf')
-            ->orderBy('name')
-            ->get();
+    $users = User::where('role', 'staf')
+        ->orderBy('name')
+        ->get();
 
-        return view('admin.tambah-barang', compact(
-            'kategoris',
-            'unitKerjas',
-            'users'
-        ));
-    }
+    $tahun = now()->year;
+
+    $nomorTerakhir = DB::table('inventaris_sequences')
+        ->where('tahun', $tahun)
+        ->value('nomor_terakhir') ?? 0;
+
+    $kodeInventaris = sprintf(
+        'INV-%d-%03d',
+        $tahun,
+        $nomorTerakhir + 1
+    );
+
+    return view('admin.tambah-barang', compact(
+        'kategoris',
+        'unitKerjas',
+        'users',
+        'kodeInventaris'
+    ));
+}
 
     public function edit(Barang $barang)
 {
@@ -84,64 +100,108 @@ public function index()
 }
 
     public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'jenis_penggunaan' => [
-                'required',
-                Rule::in(['Individu', 'Bersama']),
-            ],
-            'kategori_id' => ['required', 'exists:kategoris,id'],
-            'nama' => ['required', 'string', 'max:255'],
-            'unit_kerja_id' => ['required', 'exists:unit_kerjas,id'],
-            'user_id' => [
-                'nullable',
-                Rule::exists('users', 'id')->where(
-                    fn ($query) => $query
-                        ->where('role', 'staf')
-                        ->where('unit_kerja_id', $request->unit_kerja_id)
-                ),
-            ],
-            'kondisi' => [
-                'required',
-                Rule::in(['Baik', 'Butuh Pemeliharaan', 'Rusak']),
-            ],
-            'tanggal_perolehan' => ['nullable', 'date'],
-            'lokasi_penempatan' => ['nullable', 'string', 'max:255'],
-            'deskripsi' => ['nullable', 'string'],
-            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-        ], [
-            'kategori_id.required' => 'Kategori barang wajib dipilih.',
-            'unit_kerja_id.required' => 'Unit kerja wajib dipilih.',
-            'nama.required' => 'Nama barang wajib diisi.',
-            'foto.image' => 'File harus berupa gambar.',
-            'foto.max' => 'Ukuran foto maksimal 5 MB.',
-        ]);
+{
+    $validated = $request->validate([
+        'jenis_penggunaan' => [
+            'required',
+            Rule::in(['Individu', 'Bersama']),
+        ],
+        'kategori_id' => ['required', 'exists:kategoris,id'],
+        'nama' => ['required', 'string', 'max:255'],
+        'unit_kerja_id' => ['required', 'exists:unit_kerjas,id'],
+        'user_id' => [
+            'required_if:jenis_penggunaan,Individu',
+            'nullable',
+            Rule::exists('users', 'id')->where(
+                fn ($query) => $query
+                    ->where('role', 'staf')
+                    ->where('unit_kerja_id', $request->unit_kerja_id)
+            ),
+        ],
+        'no_wa_pic' => [
+            'required_if:jenis_penggunaan,Individu',
+            'nullable',
+            'string',
+            'max:20',
+            'regex:/^[0-9+\-\s()]{8,20}$/',
+        ],
+        'kondisi' => [
+            'required',
+            Rule::in(['Baik', 'Butuh Pemeliharaan', 'Rusak']),
+        ],
+        'tanggal_perolehan' => ['nullable', 'date'],
+        'lokasi_penempatan' => ['nullable', 'string', 'max:255'],
+        'deskripsi' => ['nullable', 'string'],
+        'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+    ], [
+        'kategori_id.required' => 'Kategori barang wajib dipilih.',
+        'unit_kerja_id.required' => 'Unit kerja wajib dipilih.',
+        'nama.required' => 'Nama barang wajib diisi.',
+        'user_id.required_if' => 'PIC wajib dipilih untuk penggunaan individu.',
+        'no_wa_pic.required_if' => 'Nomor WhatsApp PIC wajib diisi untuk penggunaan individu.',
+        'no_wa_pic.regex' => 'Nomor WhatsApp PIC tidak valid.',
+        'foto.image' => 'File harus berupa gambar.',
+        'foto.max' => 'Ukuran foto maksimal 5 MB.',
+    ]);
 
-        do {
-            $kodeInventaris = 'INV-' . date('Y') . '-' . random_int(100000, 999999);
-        } while (Barang::where('kode_inventaris', $kodeInventaris)->exists());
+    $fotoPath = null;
 
-        $validated['kode_inventaris'] = $kodeInventaris;
-        $validated['qr_token'] = Str::random(64);
-
-        if ($request->hasFile('foto')) {
-            $validated['foto'] = $request->file('foto')->store('barang', 'public');
-        }
-
-        try {
-            $barang = Barang::create($validated);
-        } catch (\Throwable $exception) {
-            if (!empty($validated['foto'])) {
-                Storage::disk('public')->delete($validated['foto']);
-            }
-
-            throw $exception;
-        }
-
-        return redirect()
-            ->route('admin.katalog')
-            ->with('success', "Barang {$barang->nama} berhasil ditambahkan.");
+    if ($request->hasFile('foto')) {
+        $fotoPath = $request->file('foto')->store('barang', 'public');
+        $validated['foto'] = $fotoPath;
     }
+
+    try {
+        $barang = DB::transaction(function () use ($validated) {
+            $tahun = now()->year;
+
+            DB::table('inventaris_sequences')->upsert(
+                [[
+                    'tahun' => $tahun,
+                    'nomor_terakhir' => 0,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]],
+                ['tahun'],
+                ['tahun']
+            );
+
+            $sequence = DB::table('inventaris_sequences')
+                ->where('tahun', $tahun)
+                ->lockForUpdate()
+                ->first();
+
+            $nomorBerikutnya = $sequence->nomor_terakhir + 1;
+
+            DB::table('inventaris_sequences')
+                ->where('tahun', $tahun)
+                ->update([
+                    'nomor_terakhir' => $nomorBerikutnya,
+                    'updated_at' => now(),
+                ]);
+
+            $validated['kode_inventaris'] = sprintf(
+                'INV-%d-%03d',
+                $tahun,
+                $nomorBerikutnya
+            );
+
+            $validated['qr_token'] = Str::random(64);
+
+            return Barang::create($validated);
+        }, 5);
+    } catch (\Throwable $exception) {
+        if ($fotoPath) {
+            Storage::disk('public')->delete($fotoPath);
+        }
+
+        throw $exception;
+    }
+
+    return redirect()
+        ->route('admin.katalog')
+        ->with('success', "Barang {$barang->nama} berhasil ditambahkan.");
+}
 
     public function update(Request $request, Barang $barang)
 {

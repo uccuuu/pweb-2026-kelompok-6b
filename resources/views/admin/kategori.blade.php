@@ -3,24 +3,24 @@
 
 @section('content')
 <main class="w-full pt-24 min-h-[calc(100vh-100px)]">
-    <div class="flex flex-col w-full">
-        <div class="w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-6 flex flex-col gap-8">
+    <div class="mx-auto px-10 pt-1 pb-4">
+        <div class="flex flex-col w-full pb-16">
 
             {{-- Top Bar & Title --}}
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
                 <div class="flex flex-col">
-                    <h1 class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight">
+                   <h1 class="font-headline-lg text-headline-lg lg:font-display-lg lg:text-display-lg text-on-surface tracking-tight">
                         Kategori Barang
                     </h1>
 
-                    <p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                    <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mt-1">
                         Struktur taksonomi dan pengelompokan seluruh aset inventaris fisik unit kerja.
                     </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
                     {{-- Search --}}
-                    <div class="relative flex items-center bg-surface-container-lowest shadow-[0_8px_24px_-4px_rgba(23,34,34,0.06)] rounded-full px-4 py-2.5 w-full sm:w-72">
+                    <div class="relative flex items-center bg-surface-container-lowest shadow-[0_8px_24px_-4px_rgba(23,34,34,0.06)] rounded-full px-4 py-2.5 w-full sm:w-72 lg:w-96">
                         <span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-2.5">
                             search
                         </span>
