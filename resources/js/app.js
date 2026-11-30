@@ -1,5 +1,5 @@
-
 import './bootstrap';
+import { Html5Qrcode } from 'html5-qrcode';
 
 // QR Modal
 document.addEventListener('DOMContentLoaded', () => {
@@ -158,3 +158,96 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+
+// QR Code Scanner - Halaman Staf
+document.addEventListener('DOMContentLoaded', () => {
+    const readerElement = document.getElementById('qr-reader');
+    const startButton = document.getElementById('btn-start-camera');
+    const statusElement = document.getElementById('scanner-status');
+    const kodeInput = document.getElementById('kode');
+    const searchForm = document.getElementById('manual-search-form');
+
+    // Jalankan hanya pada halaman Scan QR
+    if (!readerElement || !startButton || !statusElement || !kodeInput || !searchForm) {
+        return;
+    }
+
+    const scanner = new Html5Qrcode('qr-reader');
+
+    let isRunning = false;
+    let isProcessing = false;
+
+    const updateStatus = (message) => {
+        statusElement.textContent = message;
+    };
+
+    startButton.addEventListener('click', async () => {
+        if (isRunning) {
+            try {
+                await scanner.stop();
+                scanner.clear();
+
+                isRunning = false;
+                startButton.innerHTML = `
+                    <span class="material-symbols-outlined text-lg">photo_camera</span>
+                    Aktifkan Kamera
+                `;
+
+                updateStatus('Kamera dihentikan');
+            } catch (error) {
+                console.error('Gagal menghentikan kamera:', error);
+            }
+
+            return;
+        }
+
+        try {
+            updateStatus('Meminta izin kamera...');
+
+            await scanner.start(
+                { facingMode: 'environment' },
+                {
+                    fps: 10,
+                    qrbox: { width: 250, height: 250 },
+                    aspectRatio: 4 / 3,
+                },
+                async (decodedText) => {
+                    if (isProcessing) return;
+
+                    isProcessing = true;
+                    kodeInput.value = decodedText;
+
+                    updateStatus('QR Code berhasil dibaca!');
+
+                    try {
+                        await scanner.stop();
+                    } catch (error) {
+                        console.error('Gagal menghentikan kamera:', error);
+                    }
+
+                    searchForm.submit();
+                },
+                () => {
+                    // Tidak perlu menampilkan pesan untuk setiap frame tanpa QR.
+                }
+            );
+
+            isRunning = true;
+
+            startButton.innerHTML = `
+                <span class="material-symbols-outlined text-lg">stop_circle</span>
+                Hentikan Kamera
+            `;
+
+            updateStatus('Kamera aktif - arahkan ke QR Code');
+        } catch (error) {
+            console.error('Gagal mengaktifkan kamera:', error);
+
+            updateStatus('Kamera gagal diaktifkan');
+
+            alert(
+                'Kamera tidak dapat diakses. Pastikan izin kamera diberikan pada browser.'
+            );
+        }
+    });
+});

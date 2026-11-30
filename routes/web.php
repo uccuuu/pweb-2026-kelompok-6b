@@ -3,9 +3,10 @@
 
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\UnitKerjaController;
-use App\Http\Controllers\Auth\AuthController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\LaporanKerusakanController;
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Staf\ScanQrController;
+use Illuminate\Support\Facades\Route;
 
 // Halaman utama
 Route::get('/', function () {
@@ -25,6 +26,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
+// Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
@@ -55,7 +57,6 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     // Laporan Kerusakan Inventaris
     Route::get('/laporan-kerusakan', [LaporanKerusakanController::class, 'index'])
         ->name('admin.laporan-kerusakan');
-    
 });
 
 // Halaman Staf
@@ -65,5 +66,10 @@ Route::prefix('staf')->middleware(['auth', 'role:staf'])->group(function () {
     Route::view('/barang-saya', 'staf.barang-saya')
         ->name('staf.barang-saya');
 
-});
+    // Scan QR Code
+    Route::get('/scan-qr', [ScanQrController::class, 'index'])
+        ->name('staf.scan-qr');
 
+    Route::post('/scan-qr', [ScanQrController::class, 'search'])
+        ->name('staf.scan-qr.search');
+});

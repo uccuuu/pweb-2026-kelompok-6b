@@ -1,3 +1,4 @@
+
 <header class="pointer-events-none fixed left-0 right-0 top-0 z-50 px-6 pt-6">
     <div class="pointer-events-auto mx-auto flex h-20 max-w-7xl items-center justify-between gap-4">
 
@@ -19,17 +20,16 @@
         <nav class="hidden items-center gap-2 rounded-full bg-white/80 p-1.5 shadow-[0_12px_32px_-4px_rgba(23,34,34,0.05)] backdrop-blur-xl md:flex">
             <a
                 href="{{ route('staf.barang-saya') }}"
-                aria-current="page"
-                class="rounded-full bg-[#006A68] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all"
+                class="rounded-full px-5 py-2.5 text-sm font-semibold text-[#474835] transition-all hover:bg-[#E7EEFE] hover:text-[#151C27]"
             >
                 Barang Saya
             </a>
 
             <a
-                href="#"
-                title="Fitur Scan QR"
-                class="rounded-full px-5 py-2.5 text-sm font-semibold text-[#474835] transition-all hover:bg-[#E7EEFE] hover:text-[#151C27]"
+                href="{{ route('staf.scan-qr') }}"
+                class="flex items-center gap-2 rounded-full bg-[#006A68] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-90"
             >
+                <span class="material-symbols-outlined text-lg">qr_code_scanner</span>
                 Scan QR Code
             </a>
         </nav>
