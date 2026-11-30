@@ -127,6 +127,10 @@ Route::prefix('staf')->middleware(['auth', 'role:staf'])->group(function () {
     Route::get('/barang-saya', [StafBarangController::class, 'index'])
         ->name('staf.barang-saya');
 
+    // Unduh QR Code Barang Tanggung Jawab Staf
+    Route::get('/barang/{barang}/qr', [StafBarangController::class, 'downloadQr'])
+        ->name('staf.barang.qr');
+
     // Scan QR Code
     Route::get('/scan-qr', [ScanQrController::class, 'index'])
         ->name('staf.scan-qr');
@@ -134,4 +138,11 @@ Route::prefix('staf')->middleware(['auth', 'role:staf'])->group(function () {
     // Pencarian Barang melalui Hasil Scan QR
     Route::post('/scan-qr', [ScanQrController::class, 'search'])
         ->name('staf.scan-qr.search');
+
+    // Edit Profil Staf
+    Route::get('/profil', [AuthController::class, 'editProfile'])
+        ->name('staf.profil.edit');
+
+    Route::put('/profil', [AuthController::class, 'updateProfile'])
+        ->name('staf.profil.update');
 });

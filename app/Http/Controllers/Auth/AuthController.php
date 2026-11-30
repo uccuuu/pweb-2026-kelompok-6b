@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -108,42 +109,60 @@ class AuthController extends Controller
     return view('admin.edit-profil');
 }
 
-public function updateProfile(Request $request): RedirectResponse
-{
-    $validated = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        'foto_position' => ['nullable', 'integer', 'min:0', 'max:100'],
-        'foto_position_y' => ['nullable', 'integer', 'min:0', 'max:100'],
-    ], [
-        'name.required' => 'Nama wajib diisi.',
-        'foto.image' => 'File yang diunggah harus berupa gambar.',
-        'foto.mimes' => 'Foto harus berformat JPG, JPEG, PNG, atau WEBP.',
-        'foto.max' => 'Ukuran foto maksimal 2 MB.',
-        'foto_position.integer' => 'Posisi foto tidak valid.',
-        'foto_position.min' => 'Posisi foto tidak valid.',
-        'foto_position.max' => 'Posisi foto tidak valid.',
-        'foto_position_y.integer' => 'Posisi foto tidak valid.',
-        'foto_position_y.min' => 'Posisi foto tidak valid.',
-        'foto_position_y.max' => 'Posisi foto tidak valid.',
-    ]);
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'foto_position' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'foto_position_y' => ['nullable', 'integer', 'min:0', 'max:100'],
+        ], [
+            'name.required' => 'Nama wajib diisi.',
+            'foto.image' => 'File yang diunggah harus berupa gambar.',
+            'foto.mimes' => 'Foto harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'foto.max' => 'Ukuran foto maksimal 2 MB.',
+            'foto_position.integer' => 'Posisi foto tidak valid.',
+            'foto_position.min' => 'Posisi foto tidak valid.',
+            'foto_position.max' => 'Posisi foto tidak valid.',
+            'foto_position_y.integer' => 'Posisi foto tidak valid.',
+            'foto_position_y.min' => 'Posisi foto tidak valid.',
+            'foto_position_y.max' => 'Posisi foto tidak valid.',
+        ]);
 
-    $user = auth()->user();
+        /** @var \App\Models\User $user */
+        $user = auth()->user();
+        $oldFoto = $user->foto;
+        $newFoto = null;
 
-    $user->name = $validated['name'];
-    $user->foto_position = $validated['foto_position'] ?? 50;
-    $user->foto_position_y = $validated['foto_position_y'] ?? 50;
+        $user->name = $validated['name'];
+        $user->foto_position = $validated['foto_position'] ?? 50;
+        $user->foto_position_y = $validated['foto_position_y'] ?? 50;
 
-    if ($request->hasFile('foto')) {
-        $user->foto = $request->file('foto')->store('profile-photos', 'public');
+        if ($request->hasFile('foto')) {
+            $newFoto = $request->file('foto')->store('profile-photos', 'public');
+            $user->foto = $newFoto;
+        }
+
+        try {
+            $user->save();
+        } catch (\Throwable $exception) {
+            if ($newFoto) {
+                Storage::disk('public')->delete($newFoto);
+            }
+
+            throw $exception;
+        }
+
+        if ($newFoto && is_string($oldFoto) && str_starts_with($oldFoto, 'profile-photos/')) {
+            Storage::disk('public')->delete($oldFoto);
+        }
+
+        $redirectRoute = $user->isAdmin() ? 'admin.profil.edit' : 'staf.profil.edit';
+
+        return redirect()
+            ->route($redirectRoute)
+            ->with('success', 'Profil berhasil diperbarui.');
     }
-
-    $user->save();
-
-    return redirect()
-        ->route('admin.profil.edit')
-        ->with('success', 'Profil berhasil diperbarui.');
-}
 
     /**
      * Menangani proses keluar (logout) secara aman dengan membatalkan sesi dan regenerasi CSRF token.

@@ -2,15 +2,20 @@ import './bootstrap';
 import { Html5Qrcode } from 'html5-qrcode';
 import QRCode from 'qrcode';
 
-window.openQrModal = async function (sku, title, url) {
+window.openQrModal = async function (sku, title, url, downloadUrl = null) {
     const modal = document.getElementById('qr-modal');
     const content = document.getElementById('qr-modal-content');
     const canvas = document.getElementById('qr-code-canvas');
+    const downloadLink = document.getElementById('modal-qr-download');
 
     if (!modal || !content || !canvas) return;
 
     document.getElementById('modal-sku').textContent = sku;
     document.getElementById('modal-title').textContent = title;
+
+    if (downloadLink && downloadUrl) {
+        downloadLink.href = downloadUrl;
+    }
 
     try {
         await QRCode.toCanvas(canvas, url, {

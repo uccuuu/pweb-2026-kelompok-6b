@@ -88,7 +88,7 @@
     <div class="mt-6 pt-2">
         <button
             type="button"
-            onclick="openQrModal(@js($barang['kode']), @js($barang['nama']), @js($barang['qr_url']))"
+            onclick="openQrModal(@js($barang['kode']), @js($barang['nama']), @js($barang['qr_url']), @js($barang['qr_download_url']))"
             class="flex w-full items-center justify-center gap-2 rounded-full {{ $isIndividu ? 'bg-[#E7F653] text-[#151C27] hover:bg-[#DCEB3C]' : 'bg-[#E7EEFE] text-[#151C27] hover:bg-[#E2E8F8]' }} px-4 py-3 text-xs font-bold transition-all"
         >
             <span class="material-symbols-outlined text-lg">

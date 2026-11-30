@@ -222,6 +222,15 @@
 
         <div class="mt-6 flex flex-col gap-2">
 
+            <a
+                id="modal-qr-download"
+                href="#"
+                class="flex w-full items-center justify-center gap-2 rounded-full bg-primary-container px-4 py-2.5 font-label-md text-label-md font-bold text-on-primary-container transition hover:brightness-95"
+            >
+                <span class="material-symbols-outlined text-lg">download</span>
+                Unduh QR (SVG)
+            </a>
+
             <button
                 type="button"
                 onclick="window.print()"

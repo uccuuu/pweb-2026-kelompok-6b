@@ -17,41 +17,67 @@ use Illuminate\Validation\Rule;
 
 class BarangController extends Controller
 {
-public function index()
-{
-    $query = Barang::with(['pic', 'unitKerja']);
+    public function index(Request $request)
+    {
+        $query = Barang::with(['pic', 'unitKerja']);
 
-    if (request()->filled('search')) {
-        $search = request('search');
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
 
-        $query->where(function ($q) use ($search) {
-            $q->where('nama', 'like', '%' . $search . '%')
-                ->orWhere('kode_inventaris', 'like', '%' . $search . '%');
-        });
+            $query->where(function ($q) use ($escaped) {
+                $q->whereRaw("nama LIKE ? ESCAPE '!'", ["%{$escaped}%"])
+                    ->orWhereRaw("kode_inventaris LIKE ? ESCAPE '!'", ["%{$escaped}%"]);
+            });
+        }
+
+        if (in_array($request->input('jenis_penggunaan'), [Barang::JENIS_INDIVIDU, Barang::JENIS_BERSAMA], true)) {
+            $query->where('jenis_penggunaan', $request->input('jenis_penggunaan'));
+        }
+
+        if ($request->filled('unit_kerja')) {
+            $unitKerja = (string) $request->input('unit_kerja');
+            $query->whereHas('unitKerja', fn ($q) => $q->where('nama', $unitKerja));
+        }
+
+        if (in_array($request->input('kondisi'), ['Baik', 'Butuh Pemeliharaan', 'Rusak'], true)) {
+            $query->where('kondisi', $request->input('kondisi'));
+        }
+
+        $barangs = $query
+            ->latest()
+            ->paginate(12)
+            ->withQueryString()
+            ->through(function ($barang) {
+                return [
+                    'id' => $barang->id,
+                    'nama' => $barang->nama,
+                    'kode' => $barang->kode_inventaris,
+                    'qr_url' => route('admin.barang.qr', $barang->id),
+                    'pic' => $barang->pic?->name ?? 'Belum ditentukan',
+                    'lokasi' => $barang->unitKerja?->nama ?? '-',
+                    'jenis' => $barang->jenis_penggunaan,
+                    'kondisi' => $barang->kondisi,
+                    'foto_barang' => $barang->foto
+                        ? asset('storage/' . $barang->foto)
+                        : null,
+                    'foto_pic' => $barang->pic?->foto
+                        ? asset('storage/' . $barang->pic->foto)
+                        : null,
+                ];
+            });
+
+        $daftarUnit = UnitKerja::orderBy('nama')->pluck('nama');
+        $daftarJenis = collect([Barang::JENIS_INDIVIDU, Barang::JENIS_BERSAMA]);
+        $daftarKondisi = collect(['Baik', 'Butuh Pemeliharaan', 'Rusak']);
+
+        return view('admin.katalog', compact(
+            'barangs',
+            'daftarUnit',
+            'daftarJenis',
+            'daftarKondisi'
+        ));
     }
-
-    $barangs = $query
-        ->latest()
-        ->get()
-        ->map(function ($barang) {
-            return [
-                'id' => $barang->id,
-                'nama' => $barang->nama,
-                'kode' => $barang->kode_inventaris,
-                'qr_url' => route('admin.barang.qr', $barang->id),
-                'pic' => $barang->pic?->name ?? 'Belum ditentukan',
-                'lokasi' => $barang->unitKerja?->nama ?? '-',
-                'jenis' => $barang->jenis_penggunaan,
-                'kondisi' => $barang->kondisi,
-                'foto_barang' => $barang->foto
-                    ? asset('storage/' . $barang->foto)
-                    : null,
-                'foto_pic' => null,
-            ];
-        });
-
-    return view('admin.katalog', compact('barangs'));
-}
 
     public function create()
 {
@@ -204,64 +230,81 @@ public function index()
 }
 
     public function update(Request $request, Barang $barang)
-{
-    $validated = $request->validate([
-        'jenis_penggunaan' => [
-            'required',
-            Rule::in(['Individu', 'Bersama']),
-        ],
-        'kategori_id' => ['required', 'exists:kategoris,id'],
-        'nama' => ['required', 'string', 'max:255'],
-        'unit_kerja_id' => ['required', 'exists:unit_kerjas,id'],
-        'user_id' => [
-            'nullable',
-            Rule::exists('users', 'id')->where(
-                fn ($query) => $query
-                    ->where('role', 'staf')
-                    ->where('unit_kerja_id', $request->unit_kerja_id)
-            ),
-        ],
-        'kondisi' => [
-            'required',
-            Rule::in(['Baik', 'Butuh Pemeliharaan', 'Rusak']),
-        ],
-        'lokasi_penempatan' => ['nullable', 'string', 'max:255'],
-        'deskripsi' => ['nullable', 'string'],
-        'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-    ], [
-        'kategori_id.required' => 'Kategori barang wajib dipilih.',
-        'unit_kerja_id.required' => 'Unit kerja wajib dipilih.',
-        'nama.required' => 'Nama barang wajib diisi.',
-        'foto.image' => 'File harus berupa gambar.',
-        'foto.max' => 'Ukuran foto maksimal 5 MB.',
-    ]);
+    {
+        $validated = $request->validate([
+            'jenis_penggunaan' => [
+                'required',
+                Rule::in([Barang::JENIS_INDIVIDU, Barang::JENIS_BERSAMA]),
+            ],
+            'kategori_id' => ['required', 'exists:kategoris,id'],
+            'nama' => ['required', 'string', 'max:255'],
+            'unit_kerja_id' => ['required', 'exists:unit_kerjas,id'],
+            'user_id' => [
+                'required_if:jenis_penggunaan,' . Barang::JENIS_INDIVIDU,
+                'nullable',
+                Rule::exists('users', 'id')->where(
+                    fn ($query) => $query
+                        ->where('role', 'staf')
+                        ->where('unit_kerja_id', $request->unit_kerja_id)
+                ),
+            ],
+            'no_wa_pic' => [
+                'required_if:jenis_penggunaan,' . Barang::JENIS_INDIVIDU,
+                'nullable',
+                'string',
+                'max:20',
+                'regex:/^[0-9+\-\s()]{8,20}$/',
+            ],
+            'kondisi' => [
+                'required',
+                Rule::in(['Baik', 'Butuh Pemeliharaan', 'Rusak']),
+            ],
+            'tanggal_perolehan' => ['nullable', 'date'],
+            'lokasi_penempatan' => ['nullable', 'string', 'max:255'],
+            'deskripsi' => ['nullable', 'string'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'kategori_id.required' => 'Kategori barang wajib dipilih.',
+            'unit_kerja_id.required' => 'Unit kerja wajib dipilih.',
+            'nama.required' => 'Nama barang wajib diisi.',
+            'user_id.required_if' => 'PIC wajib dipilih untuk penggunaan individu.',
+            'no_wa_pic.required_if' => 'Nomor WhatsApp PIC wajib diisi untuk penggunaan individu.',
+            'no_wa_pic.regex' => 'Nomor WhatsApp PIC tidak valid.',
+            'foto.image' => 'File harus berupa gambar.',
+            'foto.max' => 'Ukuran foto maksimal 5 MB.',
+        ]);
 
-    $fotoLama = $barang->foto;
-    $fotoBaru = null;
-
-    if ($request->hasFile('foto')) {
-        $fotoBaru = $request->file('foto')->store('barang', 'public');
-        $validated['foto'] = $fotoBaru;
-    }
-
-    try {
-        $barang->update($validated);
-    } catch (\Throwable $exception) {
-        if ($fotoBaru) {
-            Storage::disk('public')->delete($fotoBaru);
+        if ($validated['jenis_penggunaan'] === Barang::JENIS_BERSAMA) {
+            $validated['user_id'] = null;
+            $validated['no_wa_pic'] = null;
         }
 
-        throw $exception;
-    }
+        $fotoLama = $barang->foto;
+        $fotoBaru = null;
 
-    if ($fotoBaru && $fotoLama) {
-        Storage::disk('public')->delete($fotoLama);
-    }
+        if ($request->hasFile('foto')) {
+            $fotoBaru = $request->file('foto')->store('barang', 'public');
+            $validated['foto'] = $fotoBaru;
+        }
 
-    return redirect()
-        ->route('admin.katalog')
-        ->with('success', "Barang {$barang->nama} berhasil diperbarui.");
-}
+        try {
+            $barang->update($validated);
+        } catch (\Throwable $exception) {
+            if ($fotoBaru) {
+                Storage::disk('public')->delete($fotoBaru);
+            }
+
+            throw $exception;
+        }
+
+        if ($fotoBaru && $fotoLama) {
+            Storage::disk('public')->delete($fotoLama);
+        }
+
+        return redirect()
+            ->route('admin.katalog')
+            ->with('success', "Barang {$barang->nama} berhasil diperbarui.");
+    }
 
 public function destroy(Barang $barang)
 {

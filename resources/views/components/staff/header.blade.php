@@ -110,7 +110,7 @@
 
                         {{-- Edit Profil --}}
                         <a
-                            href="{{ route('admin.profil.edit') }}"
+                            href="{{ route('staf.profil.edit') }}"
                             class="flex items-center gap-3 w-full bg-surface-container-lowest/95 backdrop-blur-md px-4 py-3 rounded-full text-on-surface hover:bg-surface-container-high transition-colors shadow-sm"
                         >
                             <span class="material-symbols-outlined text-[20px]">
