@@ -1,0 +1,496 @@
+
+@extends('layouts.admin')
+
+@section('title', 'Laporan Kerusakan - Inventra')
+
+@section('content')
+
+@php
+    $persentasePublik = $totalLaporan > 0
+        ? round(($laporanPublik / $totalLaporan) * 100)
+        : 0;
+
+    $persentaseStaf = $totalLaporan > 0
+        ? round(($laporanStaf / $totalLaporan) * 100)
+        : 0;
+@endphp
+
+<main class="w-full min-h-screen pt-8 pb-12">
+    <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 flex flex-col gap-8">
+
+        {{-- Header Halaman --}}
+        <section class="flex flex-col gap-6">
+
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+
+                <div class="flex flex-col gap-3">
+
+                    <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-[#92efed]/40 text-[#006a68] text-[10px] font-bold uppercase tracking-wider">
+                        <span class="w-2 h-2 rounded-full bg-[#006a68] animate-pulse"></span>
+                        Pusat Kendali Kerusakan • Administrator
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-[#151c27]">
+                            Laporan Kerusakan Inventaris
+                        </h1>
+
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffdad6] text-[#93000a] text-xs font-bold">
+                            <span class="material-symbols-outlined text-[16px]">flag</span>
+                            {{ $totalLaporan }} Laporan Aktif
+                            ({{ $laporanBaru }} Belum Ditinjau)
+                        </span>
+                    </div>
+
+                    <p class="text-sm text-[#474835]">
+                        Pantau dan kelola seluruh laporan kerusakan barang inventaris unit kerja.
+                    </p>
+                </div>
+
+            </div>
+
+            {{-- Pencarian dan Filter --}}
+            <form action="{{ route('admin.laporan-kerusakan') }}" method="GET"
+                class="bg-white/80 backdrop-blur-xl p-3 sm:p-4 rounded-3xl shadow-[0_12px_32px_-6px_rgba(23,34,34,0.06)] flex flex-col gap-3">
+
+                <div class="flex flex-col lg:flex-row gap-3">
+
+                    <div class="relative flex-1 min-w-0">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#474835] text-[22px]">
+                            search
+                        </span>
+
+                        <input
+                            type="text"
+                            name="q"
+                            value="{{ request('q') }}"
+                            placeholder="Cari nama barang, kode inventaris, pelapor, atau deskripsi..."
+                            class="w-full pl-12 pr-4 py-3 bg-[#f0f3ff]/70 focus:bg-white text-[#151c27] placeholder:text-[#787963] text-sm rounded-full outline-none ring-2 ring-transparent focus:ring-[#006a68]/30 transition-all"
+                        >
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2">
+
+                        <select name="sumber"
+                            class="px-4 py-3 rounded-full bg-[#f0f3ff] text-sm text-[#474835] outline-none focus:ring-2 focus:ring-[#006a68]/30">
+                            <option value="">Semua Sumber</option>
+                            <option value="publik" @selected(request('sumber') === 'publik')>
+                                Publik (QR)
+                            </option>
+                            <option value="staf" @selected(request('sumber') === 'staf')>
+                                Staf Internal
+                            </option>
+                        </select>
+
+                        <select name="status"
+                            class="px-4 py-3 rounded-full bg-[#f0f3ff] text-sm text-[#474835] outline-none focus:ring-2 focus:ring-[#006a68]/30">
+                            <option value="">Semua Status</option>
+                            <option value="Baru" @selected(request('status') === 'Baru')>
+                                Belum Ditinjau
+                            </option>
+                            <option value="Ditandai" @selected(request('status') === 'Ditandai')>
+                                Sudah Ditinjau
+                            </option>
+                        </select>
+
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2 justify-between">
+
+                    <select name="unit_kerja_id"
+                        class="w-full sm:max-w-xs px-4 py-2.5 rounded-full bg-[#f0f3ff] text-sm text-[#474835] outline-none focus:ring-2 focus:ring-[#006a68]/30">
+                        <option value="">Semua Unit Kerja</option>
+
+                        @foreach ($unitKerjas as $unit)
+                            <option value="{{ $unit->id }}"
+                                @selected((string) request('unit_kerja_id') === (string) $unit->id)>
+                                {{ $unit->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <div class="flex gap-2">
+                        <a href="{{ route('admin.laporan-kerusakan') }}"
+                            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#f0f3ff] hover:bg-[#e2e8f8] text-[#474835] text-xs font-bold transition-all">
+                            <span class="material-symbols-outlined text-[17px]">restart_alt</span>
+                            Reset
+                        </a>
+
+                        <button type="submit"
+                            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#006a68] hover:bg-[#00504e] text-white text-xs font-bold shadow-sm transition-all">
+                            <span class="material-symbols-outlined text-[17px]">filter_list</span>
+                            Terapkan Filter
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+        </section>
+
+        {{-- Workspace --}}
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+
+            {{-- Daftar Laporan --}}
+            <section class="xl:col-span-8 flex flex-col gap-5">
+
+                {{-- Banner --}}
+                <div class="bg-gradient-to-r from-[#e7f653] via-white to-white p-4 sm:p-5 rounded-3xl shadow-sm flex items-center gap-3.5">
+
+                    <div class="w-11 h-11 rounded-2xl bg-[#677000] text-white flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[22px]">sensors</span>
+                    </div>
+
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-bold text-sm text-[#151c27]">
+                            Pusat Laporan Kerusakan
+                        </span>
+                        <span class="text-xs text-[#474835]">
+                            Laporan kerusakan dari staf dan publik melalui kode QR tercatat di sistem inventaris.
+                        </span>
+                    </div>
+                </div>
+
+                {{-- Flash Message --}}
+                @if (session('success'))
+                    <div class="p-4 rounded-2xl bg-green-50 border border-green-200 text-green-700 text-sm">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                {{-- Kartu Laporan --}}
+                @forelse ($laporans as $laporan)
+
+                    @php
+                        $isBaru = $laporan->status === 'Baru';
+                        $barang = $laporan->barang;
+                        $waktu = $laporan->waktu_lapor;
+                    @endphp
+
+                    <article class="relative bg-white p-6 sm:p-7 rounded-[28px] shadow-[0_12px_36px_-6px_rgba(0,106,104,0.08)] hover:shadow-[0_20px_45px_-8px_rgba(0,106,104,0.14)] transition-all duration-300 flex flex-col gap-5">
+
+                        {{-- Nomor dan Status --}}
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+
+                            <div class="flex items-center gap-3">
+
+                                <span class="w-3 h-3 rounded-full {{ $isBaru ? 'bg-[#ba1a1a]' : 'bg-[#787963]' }}"></span>
+
+                                <span class="font-mono text-sm font-bold text-[#151c27] tracking-tight">
+                                    REP-{{ $waktu?->format('Y') ?? now()->format('Y') }}-{{ str_pad($laporan->id, 3, '0', STR_PAD_LEFT) }}
+                                </span>
+
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide
+                                    {{ $isBaru ? 'bg-[#ffdad6] text-[#93000a]' : 'bg-[#e7eefe] text-[#474835]' }}">
+                                    {{ $isBaru ? 'Belum Ditinjau' : 'Sudah Ditinjau' }}
+                                </span>
+
+                            </div>
+
+                            <div class="flex items-center gap-1.5 text-[#474835] text-xs">
+                                <span class="material-symbols-outlined text-[16px]">schedule</span>
+                                {{ $waktu?->format('d M Y, H:i') ?? '-' }}
+                            </div>
+
+                        </div>
+
+                        {{-- Informasi Barang --}}
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#f0f3ff]/70">
+
+                            <div class="flex items-center gap-3.5 min-w-0">
+
+                                @if ($barang?->foto)
+                                    <img
+                                        src="{{ asset('storage/' . $barang->foto) }}"
+                                        alt="{{ $barang->nama }}"
+                                        class="w-14 h-14 rounded-2xl object-cover shadow-sm shrink-0"
+                                    >
+                                @else
+                                    <div class="w-14 h-14 rounded-2xl bg-[#e2eeed] text-[#006a68] flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-3xl">inventory_2</span>
+                                    </div>
+                                @endif
+
+                                <div class="flex flex-col min-w-0">
+
+                                    <span class="font-bold text-sm text-[#151c27] truncate">
+                                        {{ $barang?->nama ?? 'Barang tidak tersedia' }}
+                                    </span>
+
+                                    <div class="flex flex-wrap items-center gap-2 mt-1">
+
+                                        <span class="font-mono text-[#006a68] text-xs font-semibold">
+                                            {{ $barang?->kode_inventaris ?? '-' }}
+                                        </span>
+
+                                        <span class="text-[#787963] text-xs">•</span>
+
+                                        <span class="text-xs text-[#474835]">
+                                            {{ $barang?->lokasi_penempatan ?? 'Lokasi belum tersedia' }}
+                                        </span>
+
+                                    </div>
+
+                                    <span class="mt-1 text-[11px] text-[#787963]">
+                                        {{ $barang?->unitKerja?->nama ?? 'Unit kerja tidak tersedia' }}
+                                    </span>
+
+                                </div>
+                            </div>
+
+                            {{-- Sumber Laporan --}}
+                            @if ($laporan->user_id)
+                                <div class="self-start sm:self-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#e2e8f8] text-[#474835] text-xs font-bold shrink-0">
+                                    <span class="material-symbols-outlined text-[18px] text-[#5c6300]">badge</span>
+                                    <span>Staf: {{ $laporan->nama_pelapor }}</span>
+                                </div>
+                            @else
+                                <div class="self-start sm:self-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#006a68]/10 text-[#006a68] text-xs font-bold shrink-0">
+                                    <span class="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+                                    <span>Pengunjung Publik (Scan QR)</span>
+                                </div>
+                            @endif
+
+                        </div>
+
+                        {{-- Deskripsi --}}
+                        <div class="flex flex-col gap-1.5">
+
+                            <span class="text-[10px] uppercase tracking-wider text-[#474835] font-bold">
+                                Deskripsi Masalah:
+                            </span>
+
+                            <div class="p-4 rounded-2xl bg-[#f9f9ff] text-[#151c27] text-sm leading-relaxed shadow-sm">
+                                {{ $laporan->deskripsi }}
+                            </div>
+
+                        </div>
+
+                        {{-- Informasi dan Aksi --}}
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+
+                            <div class="flex items-center gap-2 text-[#474835] text-xs">
+                                <span class="material-symbols-outlined text-[18px] text-[#006a68]">
+                                    {{ $laporan->user_id ? 'verified_user' : 'qr_code_scanner' }}
+                                </span>
+
+                                <span>
+                                    {{ $laporan->user_id ? 'Pelaporan melalui akun staf' : 'Pelaporan publik melalui QR' }}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+
+                                @if ($barang)
+                                    <a href="{{ route('admin.katalog') }}"
+                                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#e7eefe] hover:bg-[#dce2f3] text-[#151c27] text-xs font-bold transition-all">
+                                        <span class="material-symbols-outlined text-[18px]">devices</span>
+                                        Katalog Barang
+                                    </a>
+                                @endif
+
+                            </div>
+                        </div>
+
+                    </article>
+
+                @empty
+
+                    <div class="bg-white rounded-[28px] p-10 sm:p-14 text-center shadow-sm">
+
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#e2eeed] text-[#006a68] flex items-center justify-center">
+                            <span class="material-symbols-outlined text-4xl">inbox</span>
+                        </div>
+
+                        <h3 class="mt-5 font-bold text-[#151c27]">
+                            Belum Ada Laporan Kerusakan
+                        </h3>
+
+                        <p class="mt-2 text-sm text-[#787963]">
+                            Laporan kerusakan yang masuk akan ditampilkan di halaman ini.
+                        </p>
+
+                    </div>
+
+                @endforelse
+
+                {{-- Pagination --}}
+                <div class="mt-2">
+                    {{ $laporans->links() }}
+                </div>
+
+            </section>
+
+            {{-- Sidebar --}}
+            <aside class="xl:col-span-4 flex flex-col gap-6">
+
+                {{-- Statistik Sumber Laporan --}}
+                <div class="bg-white p-6 rounded-[28px] shadow-[0_12px_32px_-6px_rgba(23,34,34,0.06)] flex flex-col gap-6">
+
+                    <div class="flex items-center justify-between">
+
+                        <div class="flex items-center gap-2.5">
+
+                            <div class="w-9 h-9 rounded-2xl bg-[#92efed] flex items-center justify-center text-[#006a68]">
+                                <span class="material-symbols-outlined text-[20px]">pie_chart</span>
+                            </div>
+
+                            <h2 class="font-bold text-sm text-[#151c27]">
+                                Sumber Pelaporan
+                            </h2>
+
+                        </div>
+
+                        <span class="text-[#787963] text-[10px]">
+                            Keseluruhan
+                        </span>
+
+                    </div>
+
+                    {{-- Rasio --}}
+                    <div class="flex flex-col gap-2">
+
+                        <div class="w-full h-3.5 rounded-full bg-[#e7eefe] flex overflow-hidden p-0.5">
+
+                            <div class="h-full bg-[#006a68] rounded-l-full transition-all duration-700"
+                                style="width: {{ $persentasePublik }}%">
+                            </div>
+
+                            <div class="h-full bg-[#5c6300] rounded-r-full transition-all duration-700"
+                                style="width: {{ $persentaseStaf }}%">
+                            </div>
+
+                        </div>
+
+                        <div class="flex flex-wrap justify-between gap-2 text-[10px]">
+
+                            <span class="flex items-center gap-1.5 font-bold text-[#006a68]">
+                                <span class="w-2 h-2 rounded-full bg-[#006a68]"></span>
+                                {{ $persentasePublik }}% Publik QR
+                            </span>
+
+                            <span class="flex items-center gap-1.5 font-bold text-[#5c6300]">
+                                <span class="w-2 h-2 rounded-full bg-[#5c6300]"></span>
+                                {{ $persentaseStaf }}% Staf
+                            </span>
+
+                        </div>
+                    </div>
+
+                    {{-- Jumlah Tiket --}}
+                    <div class="grid grid-cols-2 gap-3">
+
+                        <div class="p-4 rounded-2xl bg-[#f0f3ff] flex flex-col gap-1">
+                            <span class="text-xs text-[#474835]">Laporan Publik</span>
+
+                            <span class="text-2xl font-bold text-[#151c27]">
+                                {{ $laporanPublik }}
+                            </span>
+
+                            <span class="text-[10px] text-[#006a68] font-semibold">
+                                Via Stiker QR
+                            </span>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-[#f0f3ff] flex flex-col gap-1">
+                            <span class="text-xs text-[#474835]">Laporan Staf</span>
+
+                            <span class="text-2xl font-bold text-[#151c27]">
+                                {{ $laporanStaf }}
+                            </span>
+
+                            <span class="text-[10px] text-[#5c6300] font-semibold">
+                                Akun Internal
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {{-- Catatan Kebijakan PRD --}}
+                <div class="bg-gradient-to-br from-[#e2e8f8] to-[#e7eefe] p-6 rounded-[28px] shadow-sm flex flex-col gap-4">
+
+                    <div class="flex items-center gap-3 text-[#006a68]">
+
+                        <span class="material-symbols-outlined text-[24px]">architecture</span>
+
+                        <span class="font-bold text-sm text-[#151c27]">
+                            Catatan Kebijakan PRD
+                        </span>
+
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white/80 text-[#151c27] text-sm leading-relaxed">
+
+                        <p class="font-semibold mb-1">
+                            Filosofi Zero-Friction:
+                        </p>
+
+                        Laporan kerusakan hanya berisi
+                        <span class="font-bold text-[#006a68]">deskripsi bebas satu kolom</span>
+                        tanpa klasifikasi teknis atau alur pelaporan yang membebani pelapor.
+
+                    </div>
+
+                    <ul class="flex flex-col gap-3 text-xs text-[#474835]">
+
+                        <li class="flex items-start gap-2">
+                            <span class="material-symbols-outlined text-[18px] text-[#006a68] shrink-0">check</span>
+                            <span>Publik dapat melapor tanpa harus login atau registrasi akun.</span>
+                        </li>
+
+                        <li class="flex items-start gap-2">
+                            <span class="material-symbols-outlined text-[18px] text-[#006a68] shrink-0">check</span>
+                            <span>Admin bertindak sebagai penilai utama laporan kerusakan.</span>
+                        </li>
+
+                        <li class="flex items-start gap-2">
+                            <span class="material-symbols-outlined text-[18px] text-[#006a68] shrink-0">check</span>
+                            <span>Setiap laporan terhubung dengan kode inventaris barang.</span>
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                {{-- Tindakan Cepat --}}
+                <div class="bg-white p-6 rounded-[28px] shadow-[0_12px_32px_-6px_rgba(23,34,34,0.06)] flex flex-col gap-4">
+
+                    <span class="font-bold text-sm text-[#151c27]">
+                        Tindakan Cepat Unit
+                    </span>
+
+                    <div class="flex flex-col gap-2">
+
+                        <button type="button"
+                            onclick="window.print()"
+                            class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-[#f0f3ff] hover:bg-[#e2e8f8] text-xs font-semibold text-[#151c27] transition-all text-left">
+
+                            <span class="flex items-center gap-2.5">
+                                <span class="material-symbols-outlined text-[20px] text-[#006a68]">print</span>
+                                Cetak Lembar Laporan
+                            </span>
+
+                            <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </div>
+</main>
+
+@endsection
