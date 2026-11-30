@@ -26,6 +26,7 @@ class User extends Authenticatable
         'unit_kerja_id',
         'jabatan',
         'foto',
+        'nomor_whatsapp',
     ];
 
     /**
