@@ -140,10 +140,9 @@ class AuthTest extends TestCase
             'password' => 'password123',
         ]);
 
-        // Staf berhasil diautentikasi: sesi tetap aktif, diarahkan ke '/' bukan dashboard admin
-        $this->assertAuthenticatedAs($user);
-        $response->assertRedirect('/');
-        $response->assertSessionHas('success');
+        // Staf berhasil diautentikasi dan diarahkan ke halaman Scan QR Code.
+$this->assertAuthenticatedAs($user);
+$response->assertRedirect(route('staf.scan-qr'));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void

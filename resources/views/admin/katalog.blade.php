@@ -6,40 +6,27 @@
 @section('content')
 
 @php
-    // Mengambil data dari dashboard.php
-    $dataDashboard = require resource_path('views/data/admin/dashboard.php');
+    $totalBarang = $barangs->count();
 
-    $barangs = $dataDashboard['asetTerbaru'] ?? [];
-
-    $totalBarang = $dataDashboard['statistik'][0]['jumlah'] ?? count($barangs);
-
-    // Mengambil daftar unit kerja untuk filter
-    $daftarUnit = collect($barangs)
+    $daftarUnit = $barangs
         ->pluck('lokasi')
         ->filter()
         ->unique()
         ->values();
 
-    // Mengambil daftar jenis penggunaan
-    $daftarJenis = collect($barangs)
+    $daftarJenis = $barangs
         ->pluck('jenis')
         ->filter()
         ->unique()
         ->values();
 
-    // Mengambil daftar kondisi
-    $daftarKondisi = collect($barangs)
+    $daftarKondisi = $barangs
         ->pluck('kondisi')
         ->filter()
         ->unique()
         ->values();
 
-    $lokasi = collect($barangs)
-        ->pluck('lokasi')
-        ->filter()
-        ->unique()
-        ->values()
-        ->all();
+    $lokasi = $daftarUnit->all();
 @endphp
 
 <main class="w-full pt-24 min-h-[calc(100vh-100px)]">
@@ -175,6 +162,7 @@
                     </div>
 
             </div>
+                </form>
 
 
             <!-- Asset Grid -->
@@ -233,34 +221,14 @@
             Kode Barang
         </p>
 
-        <!-- QR Placeholder -->
-        <div class="p-4 bg-white rounded-DEFAULT shadow-inner mb-5">
-
-            <svg class="w-48 h-48 text-on-surface" fill="currentColor" viewBox="0 0 100 100">
-
-                <rect fill="none" height="28" rx="2" stroke="currentColor" stroke-width="6" width="28" x="5" y="5"></rect>
-                <rect fill="currentColor" height="14" width="14" x="12" y="12"></rect>
-
-                <rect fill="none" height="28" rx="2" stroke="currentColor" stroke-width="6" width="28" x="67" y="5"></rect>
-                <rect fill="currentColor" height="14" width="14" x="74" y="12"></rect>
-
-                <rect fill="none" height="28" rx="2" stroke="currentColor" stroke-width="6" width="28" x="5" y="67"></rect>
-                <rect fill="currentColor" height="14" width="14" x="12" y="74"></rect>
-
-                <rect fill="currentColor" height="16" width="8" x="42" y="10"></rect>
-                <rect fill="currentColor" height="6" width="14" x="46" y="32"></rect>
-                <rect fill="currentColor" height="6" width="24" x="10" y="44"></rect>
-                <rect fill="currentColor" height="12" width="12" x="42" y="46"></rect>
-                <rect fill="currentColor" height="8" width="24" x="66" y="44"></rect>
-                <rect fill="currentColor" height="22" width="8" x="44" y="68"></rect>
-                <rect fill="currentColor" height="8" width="14" x="62" y="68"></rect>
-                <rect fill="currentColor" height="22" width="8" x="82" y="68"></rect>
-                <rect fill="currentColor" height="6" width="12" x="62" y="86"></rect>
-
-            </svg>
-
-        </div>
-
+        <!-- QR Code Asli -->
+<div class="p-4 bg-white rounded-DEFAULT shadow-inner mb-5">
+    <img
+        id="modalQrImage"
+        alt="QR Code Barang"
+        class="w-48 h-48 object-contain"
+    >
+</div>
         <div class="flex items-center gap-3 w-full">
 
             <button
@@ -272,9 +240,11 @@
             </button>
 
             <button
-                type="button"
-                class="flex-1 py-2.5 rounded-full bg-secondary font-label-md text-label-md font-bold text-on-secondary shadow hover:opacity-95 transition-transform hover:scale-[1.02]"
-            >
+    type="button"
+    id="btnCetakLabelQR"
+    onclick="cetakLabelQR()"
+    class="flex-1 py-2.5 rounded-full bg-secondary font-label-md text-label-md font-bold text-on-secondary shadow hover:opacity-95 transition-transform hover:scale-[1.02]"
+>
                 Cetak Label
             </button>
 
@@ -285,18 +255,21 @@
 
 <script>
     function bukaModalQR(button) {
-        const modal = document.getElementById('qrModal');
+    const modal = document.getElementById('qrModal');
 
-        const nama = button.dataset.nama;
-        const kode = button.dataset.kode;
+    const nama = button.dataset.nama;
+    const kode = button.dataset.kode;
+    const url = button.dataset.url;
 
-        document.getElementById('modalTitle').textContent = nama;
-        document.getElementById('modalSubtitle').textContent =
-            'Kode Barang: ' + kode + ' • Terdaftar Resmi';
+    document.getElementById('modalTitle').textContent = nama;
+    document.getElementById('modalSubtitle').textContent =
+        'Kode Barang: ' + kode + ' • Terdaftar Resmi';
 
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    }
+    document.getElementById('modalQrImage').src = url;
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
 
     function tutupModalQR() {
         const modal = document.getElementById('qrModal');
@@ -310,6 +283,82 @@
             tutupModalQR();
         }
     });
+
+    function cetakLabelQR() {
+    const qrImage = document.getElementById('modalQrImage');
+    const nama = document.getElementById('modalTitle').textContent;
+    const kode = document.getElementById('modalSubtitle').textContent;
+
+    const printWindow = window.open('', '_blank', 'width=500,height=600');
+
+    if (!printWindow) {
+        alert('Izinkan pop-up browser untuk mencetak label QR.');
+        return;
+    }
+
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Label QR - ${nama}</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    text-align: center;
+                    padding: 20px;
+                }
+
+                .label {
+                    border: 1px solid #000;
+                    padding: 16px;
+                    width: 250px;
+                    margin: auto;
+                }
+
+                img {
+                    width: 180px;
+                    height: 180px;
+                }
+
+                h3 {
+                    font-size: 16px;
+                    margin: 10px 0 5px;
+                }
+
+                p {
+                    font-size: 12px;
+                    margin: 5px 0;
+                }
+
+                @media print {
+                    body {
+                        padding: 0;
+                    }
+
+                    .label {
+                        break-inside: avoid;
+                    }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="label">
+                <img src="${qrImage.src}" alt="QR Code">
+                <h3>${nama}</h3>
+                <p>${kode}</p>
+            </div>
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+
+    printWindow.onload = function () {
+        printWindow.focus();
+        printWindow.print();
+    };
+}
+
 </script>
 
 @endsection

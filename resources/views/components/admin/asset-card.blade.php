@@ -42,13 +42,24 @@
 
         </div>
 
-        <button
-            type="button"
-            class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-tertiary hover:text-on-surface transition-colors shrink-0"
-            title="edit"
-        >
-            <span class="material-symbols-outlined text-[16px]">edit</span>
-        </button>
+       <a href="{{ route('admin.barang.edit', $barang['id']) }}"
+    class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors"
+    title="Edit Barang">
+    <span class="material-symbols-outlined text-[16px]">edit</span>
+</a>
+
+<form action="{{ route('admin.barang.destroy', $barang['id']) }}"
+    method="POST"
+    onsubmit="return confirm('Yakin ingin menghapus barang {{ $namaBarang }}? Data yang dihapus tidak dapat dikembalikan.')">
+    @csrf
+    @method('DELETE')
+
+    <button type="submit"
+        class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-error/10 text-error transition-colors"
+        title="Hapus Barang">
+        <span class="material-symbols-outlined text-[16px]">delete</span>
+    </button>
+</form>
 
     </div>
 
@@ -154,6 +165,7 @@
         onclick="bukaModalQR(this)"
         data-nama="{{ $namaBarang }}"
         data-kode="{{ $kodeBarang }}"
+        data-url="{{ $barang['qr_url'] }}"
     >
         <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
         <span>Lihat &amp; Cetak QR</span>

@@ -4,74 +4,6 @@
 
 @section('content')
 
-@php
-    $barangIndividu = [
-        [
-            'nama' => 'ThinkPad T14 Gen 3',
-            'kode' => 'INV-2026-001',
-            'kategori' => 'Elektronik',
-            'pic' => auth()->user()->name ?? 'Nadia Putri',
-            'jabatan' => 'Staf Administrasi',
-            'inisial' => 'NP',
-            'kondisi' => 'Kondisi Baik',
-            'spesifikasi' => 'Intel Core i7 12th Gen • 16GB LPDDR5 • 512GB NVMe SSD • Display 14" WUXGA',
-            'gambar' => 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=900',
-            'lokasi' => 'Ruang Administrasi Lt. 2',
-        ],
-        [
-            'nama' => 'Jabra Evolve 65 Wireless',
-            'kode' => 'INV-2026-012',
-            'kategori' => 'Aksesoris',
-            'pic' => auth()->user()->name ?? 'Nadia Putri',
-            'jabatan' => 'Staf Administrasi',
-            'inisial' => 'NP',
-            'kondisi' => 'Kondisi Baik',
-            'spesifikasi' => 'Dual Connectivity Bluetooth & USB • Noise Cancelling Mic • Baterai 14 Jam',
-            'gambar' => 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=900',
-            'lokasi' => 'Ruang Administrasi Lt. 2',
-        ],
-    ];
-
-    $barangBersama = [
-        [
-            'nama' => 'Canon imageRUNNER 2630i',
-            'kode' => 'INV-2024-044',
-            'kategori' => 'Peralatan Kantor',
-            'pic' => 'Andi Pratama',
-            'jabatan' => 'PIC Utama Fasilitas',
-            'inisial' => 'AP',
-            'kondisi' => 'Siap Pakai',
-            'spesifikasi' => 'A3 Multifungsi • Terkoneksi Jaringan LAN',
-            'gambar' => 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=900',
-            'lokasi' => 'Selasar Tata Usaha Lt. 2',
-        ],
-        [
-            'nama' => 'Proyektor Epson EB-X51',
-            'kode' => 'INV-2025-089',
-            'kategori' => 'Elektronik Rapat',
-            'pic' => auth()->user()->name ?? 'Nadia Putri',
-            'jabatan' => 'PIC Peminjaman',
-            'inisial' => 'NP',
-            'kondisi' => 'Tersedia di Lemari A',
-            'spesifikasi' => '3800 Lumens • HDMI/VGA • Termasuk Tas & Remote Kontrol',
-            'gambar' => 'https://images.unsplash.com/photo-1535016120720-40c646be5580?w=900',
-            'lokasi' => 'Ruang Rapat Administrasi',
-        ],
-        [
-            'nama' => 'HP LaserJet Pro M404dn',
-            'kode' => 'INV-2023-110',
-            'kategori' => 'Printer Desk',
-            'pic' => 'Andi Pratama',
-            'jabatan' => 'PIC Utama Fasilitas',
-            'inisial' => 'AP',
-            'kondisi' => 'Toner 85%',
-            'spesifikasi' => 'Duplex Auto-Print • Cetak Cepat • Koneksi LAN',
-            'gambar' => 'https://images.unsplash.com/photo-1612198188060-c7c2a3b66eae?w=900',
-            'lokasi' => 'Meja Pelayanan Surat',
-        ],
-    ];
-@endphp
-
 <main class="min-h-screen w-full bg-gradient-to-br from-[#C9D8DE] via-[#EFF1D7] to-[#D7E5E1] pt-20 text-[#151C27]">
     <div class="mx-auto max-w-7xl px-6 py-8">
 
@@ -354,24 +286,11 @@
 
         <div class="mt-5 flex flex-col items-center text-center">
             <div class="flex items-center justify-center rounded-2xl border border-[#E2E8F8] bg-white p-4 shadow-inner">
-                <svg class="h-48 w-48 text-[#151C27]" fill="currentColor" viewBox="0 0 100 100" aria-label="Ilustrasi kode QR">
-                    <rect fill="none" height="24" rx="2" stroke="currentColor" stroke-width="4" width="24" x="10" y="10"></rect>
-                    <rect height="12" width="12" x="16" y="16"></rect>
-                    <rect fill="none" height="24" rx="2" stroke="currentColor" stroke-width="4" width="24" x="66" y="10"></rect>
-                    <rect height="12" width="12" x="72" y="16"></rect>
-                    <rect fill="none" height="24" rx="2" stroke="currentColor" stroke-width="4" width="24" x="10" y="66"></rect>
-                    <rect height="12" width="12" x="16" y="72"></rect>
-                    <rect height="8" width="8" x="42" y="14"></rect>
-                    <rect height="8" width="16" x="42" y="30"></rect>
-                    <rect height="16" width="8" x="14" y="42"></rect>
-                    <rect height="8" width="12" x="30" y="42"></rect>
-                    <rect height="8" width="8" x="50" y="46"></rect>
-                    <rect height="12" width="8" x="44" y="66"></rect>
-                    <rect height="6" width="12" x="62" y="62"></rect>
-                    <rect height="16" width="8" x="80" y="44"></rect>
-                    <rect height="14" width="16" x="68" y="74"></rect>
-                    <circle cx="50" cy="50" fill="#006A68" r="4"></circle>
-                </svg>
+                <canvas
+    id="qr-code-canvas"
+    class="h-48 w-48"
+    aria-label="QR Code resmi aset"
+></canvas>
             </div>
 
             <span id="modal-sku" class="mt-3 font-mono text-lg font-bold tracking-widest text-[#006A68]"></span>
@@ -441,25 +360,6 @@
                 block: 'start'
             });
         }
-    }
-
-    function openQrModal(sku, title) {
-        const modal = document.getElementById('qr-modal');
-        const content = document.getElementById('qr-modal-content');
-
-        document.getElementById('modal-sku').textContent = sku;
-        document.getElementById('modal-title').textContent = title;
-
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-
-        document.body.style.overflow = 'hidden';
-
-        requestAnimationFrame(() => {
-            modal.classList.remove('opacity-0');
-            content.classList.remove('scale-95');
-            content.classList.add('scale-100');
-        });
     }
 
     function closeQrModal() {

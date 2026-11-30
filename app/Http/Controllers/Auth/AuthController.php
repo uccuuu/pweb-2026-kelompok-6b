@@ -93,11 +93,10 @@ class AuthController extends Controller
                 return redirect()->intended(route('admin.dashboard'))->with('success', 'Selamat datang kembali di Inventra!');
             }
 
-            // Role Staf: sesi dipertahankan sesuai arsitektur yang benar.
-            // Staf diarahkan ke halaman utama (/) sementara menunggu halaman staf (PBI-13 / PBI-21).
-            // Rute /login dan /register tidak bisa dijadikan tujuan karena dilindungi middleware 'guest'.
-            return redirect('/')->with('success', 'Selamat datang, ' . $user->name . '! Modul staf sedang dalam pengembangan.');
-        }
+            // Role Staf diarahkan langsung ke halaman Scan QR Code.
+            return redirect()->intended(route('staf.scan-qr'))
+                ->with('success', 'Selamat datang, ' . $user->name . '!');
+                    }
 
         return back()->withErrors([
             'email' => 'Email atau kata sandi yang Anda masukkan salah.',
