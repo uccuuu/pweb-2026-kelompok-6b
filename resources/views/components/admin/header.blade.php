@@ -6,15 +6,16 @@
     $isMoreActive = request()->is('admin/kategori*')
         || request()->is('admin/unit-kerja*')
         || request()->is('admin/staf*')
+        || request()->is('admin/mutasi-barang*')
         || request()->is('admin/notifikasi*')
         || request()->is('admin/profil*');
 @endphp
 
-<header class="relative z-50 h-20 lg:h-24 flex items-center justify-between gap-2 px-4 sm:px-6 lg:px-10 max-w-[1440px] mx-auto">
+<header class="relative z-50 h-20 lg:h-24 flex items-center justify-between gap-2 px-4 sm:px-6 lg:px-6 xl:px-10 max-w-[1440px] mx-auto">
 
     <!-- Logo Inventra -->
     <a href="{{ route('admin.dashboard') }}"
-        class="flex items-center gap-2 bg-surface-container-lowest/90 backdrop-blur-md px-4 sm:px-5 py-2 sm:py-2.5 rounded-full shadow-[0_12px_32px_-4px_rgba(23,34,34,0.06)] shrink-0">
+        class="h-11 lg:h-[52px] flex items-center gap-2 bg-surface-container-lowest/90 backdrop-blur-md px-4 sm:px-5 rounded-full shadow-[0_12px_32px_-4px_rgba(23,34,34,0.06)] shrink-0">
         <span class="font-headline-sm text-base sm:text-lg font-bold tracking-tight text-on-surface">
             Inventra.
         </span>
@@ -22,76 +23,94 @@
 
     <!-- Navigasi Desktop Admin (hanya layar >= lg) -->
     <nav aria-label="Navigasi Utama Admin"
-        class="hidden lg:flex fixed top-6 left-1/2 -translate-x-1/2 z-50 items-center gap-2 bg-surface-container-lowest/85 backdrop-blur-md p-2 rounded-full shadow-[0_12px_32px_-4px_rgba(23,34,34,0.06)]">
+        class="hidden lg:flex h-[52px] items-center gap-0.5 xl:gap-1 bg-surface-container-lowest/85 backdrop-blur-md p-1 rounded-full shadow-[0_12px_32px_-4px_rgba(23,34,34,0.06)]">
 
         <a href="{{ route('admin.dashboard') }}" aria-label="Dashboard" title="Dashboard"
             @class([
-                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
-                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/dashboard'),
-                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/dashboard'),
+                'w-[62px] xl:w-[72px] h-[44px] px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all whitespace-nowrap shrink-0',
+                'bg-secondary text-on-secondary shadow-md font-bold' => request()->is('admin/dashboard'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium' => !request()->is('admin/dashboard'),
             ])
             @if(request()->is('admin/dashboard')) aria-current="page" @endif>
-            <span class="material-symbols-outlined text-[22px]">grid_view</span>
+            <span class="material-symbols-outlined text-[18px]">grid_view</span>
+            <span class="text-[9px] tracking-tight leading-none">Dashboard</span>
         </a>
 
         <a href="{{ route('admin.katalog') }}" aria-label="Katalog Inventaris" title="Katalog Inventaris"
             @class([
-                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
-                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/katalog') || request()->is('admin/barang*'),
-                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/katalog') && !request()->is('admin/barang*'),
+                'w-[62px] xl:w-[72px] h-[44px] px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all whitespace-nowrap shrink-0',
+                'bg-secondary text-on-secondary shadow-md font-bold' => request()->is('admin/katalog') || request()->is('admin/barang*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium' => !request()->is('admin/katalog') && !request()->is('admin/barang*'),
             ])
             @if(request()->is('admin/katalog') || request()->is('admin/barang*')) aria-current="page" @endif>
-            <span class="material-symbols-outlined text-[22px]">inventory_2</span>
+            <span class="material-symbols-outlined text-[18px]">inventory_2</span>
+            <span class="text-[9px] tracking-tight leading-none">Katalog</span>
         </a>
 
         <a href="{{ route('admin.kategori.index') }}" aria-label="Kategori" title="Kategori"
             @class([
-                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
-                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/kategori*'),
-                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/kategori*'),
+                'w-[62px] xl:w-[72px] h-[44px] px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all whitespace-nowrap shrink-0',
+                'bg-secondary text-on-secondary shadow-md font-bold' => request()->is('admin/kategori*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium' => !request()->is('admin/kategori*'),
             ])
             @if(request()->is('admin/kategori*')) aria-current="page" @endif>
-            <span class="material-symbols-outlined text-[22px]">label</span>
+            <span class="material-symbols-outlined text-[18px]">label</span>
+            <span class="text-[9px] tracking-tight leading-none">Kategori</span>
         </a>
 
         <a href="{{ route('admin.unit-kerja.index') }}" aria-label="Unit Kerja" title="Unit Kerja"
             @class([
-                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
-                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/unit-kerja*'),
-                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/unit-kerja*'),
+                'w-[62px] xl:w-[72px] h-[44px] px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all whitespace-nowrap shrink-0',
+                'bg-secondary text-on-secondary shadow-md font-bold' => request()->is('admin/unit-kerja*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium' => !request()->is('admin/unit-kerja*'),
             ])
             @if(request()->is('admin/unit-kerja*')) aria-current="page" @endif>
-            <span class="material-symbols-outlined text-[22px]">business</span>
+            <span class="material-symbols-outlined text-[18px]">business</span>
+            <span class="text-[9px] tracking-tight leading-none">Unit Kerja</span>
         </a>
 
         <a href="{{ route('admin.staf.index') }}" aria-label="Kelola Staf" title="Kelola Staf"
             @class([
-                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
-                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/staf*'),
-                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/staf*'),
+                'w-[62px] xl:w-[72px] h-[44px] px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all whitespace-nowrap shrink-0',
+                'bg-secondary text-on-secondary shadow-md font-bold' => request()->is('admin/staf*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium' => !request()->is('admin/staf*'),
             ])
             @if(request()->is('admin/staf*')) aria-current="page" @endif>
-            <span class="material-symbols-outlined text-[22px]">group</span>
+            <span class="material-symbols-outlined text-[18px]">group</span>
+            <span class="text-[9px] tracking-tight leading-none">Staf</span>
+        </a>
+
+        <a href="{{ route('admin.mutasi-barang.index') }}" aria-label="Mutasi Barang" title="Mutasi Barang"
+            @class([
+                'w-[62px] xl:w-[72px] h-[44px] px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all whitespace-nowrap shrink-0',
+                'bg-secondary text-on-secondary shadow-md font-bold' => request()->is('admin/mutasi-barang*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium' => !request()->is('admin/mutasi-barang*'),
+            ])
+            @if(request()->is('admin/mutasi-barang*')) aria-current="page" @endif>
+            <span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+            <span class="text-[9px] tracking-tight leading-none">Mutasi</span>
         </a>
 
         <a href="{{ route('admin.laporan-penemuan') }}" aria-label="Laporan Penemuan" title="Laporan Penemuan"
             @class([
-                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
-                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/laporan-penemuan*'),
-                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/laporan-penemuan*'),
+                'w-[62px] xl:w-[72px] h-[44px] px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all whitespace-nowrap shrink-0',
+                'bg-secondary text-on-secondary shadow-md font-bold' => request()->is('admin/laporan-penemuan*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium' => !request()->is('admin/laporan-penemuan*'),
             ])
             @if(request()->is('admin/laporan-penemuan*')) aria-current="page" @endif>
-            <span class="material-symbols-outlined text-[22px]">assignment_turned_in</span>
+            <span class="material-symbols-outlined text-[18px]">assignment_turned_in</span>
+            <span class="text-[9px] tracking-tight leading-none">Penemuan</span>
         </a>
 
         <a href="{{ route('admin.laporan-kerusakan') }}" aria-label="Laporan Kerusakan" title="Laporan Kerusakan"
             @class([
-                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
-                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/laporan-kerusakan*'),
-                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/laporan-kerusakan*'),
+                'w-[62px] xl:w-[72px] h-[44px] px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all whitespace-nowrap shrink-0',
+                'bg-secondary text-on-secondary shadow-md font-bold' => request()->is('admin/laporan-kerusakan*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium' => !request()->is('admin/laporan-kerusakan*'),
             ])
             @if(request()->is('admin/laporan-kerusakan*')) aria-current="page" @endif>
-            <span class="material-symbols-outlined text-[22px]">report_problem</span>
+            <span class="material-symbols-outlined text-[18px]">report_problem</span>
+            <span class="text-[9px] tracking-tight leading-none">Kerusakan</span>
         </a>
 
     </nav>
@@ -103,7 +122,7 @@
             <details class="relative group">
                 <summary
                     aria-label="Notifikasi Laporan"
-                    class="list-none cursor-pointer relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-surface-container-lowest/90 backdrop-blur-md shadow-[0_12px_32px_-4px_rgba(23,34,34,0.06)] flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all [&::-webkit-details-marker]:hidden"
+                    class="list-none cursor-pointer relative w-11 h-11 lg:w-[52px] lg:h-[52px] rounded-full bg-surface-container-lowest/90 backdrop-blur-md shadow-[0_12px_32px_-4px_rgba(23,34,34,0.06)] flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all [&::-webkit-details-marker]:hidden"
                 >
                     <span class="material-symbols-outlined text-[22px]">notifications</span>
 
@@ -182,7 +201,7 @@
             <!-- Profil Dropdown -->
             <details class="relative group">
                 <summary
-                    class="list-none cursor-pointer flex items-center gap-2.5 shrink-0 bg-surface-container-lowest/90 backdrop-blur-md p-1.5 sm:pl-2 sm:pr-4 sm:py-2 rounded-full shadow-[0_12px_32px_-4px_rgba(23,34,34,0.06)] hover:bg-surface-container-high transition-all [&::-webkit-details-marker]:hidden"
+                    class="list-none cursor-pointer h-11 lg:h-[52px] flex items-center gap-2.5 shrink-0 bg-surface-container-lowest/90 backdrop-blur-md p-1.5 sm:pl-2.5 sm:pr-4 rounded-full shadow-[0_12px_32px_-4px_rgba(23,34,34,0.06)] hover:bg-surface-container-high transition-all [&::-webkit-details-marker]:hidden"
                 >
                     @if (auth()->user()->foto)
                         <img alt="Profile" class="w-8 h-8 rounded-full object-cover shrink-0"
@@ -305,6 +324,11 @@
                     class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold {{ request()->is('admin/staf*') ? 'bg-secondary-container/40 text-secondary font-bold' : 'text-on-surface hover:bg-surface-container-high' }}">
                     <span class="material-symbols-outlined text-[18px]">group</span>
                     Kelola Staf
+                </a>
+                <a href="{{ route('admin.mutasi-barang.index') }}"
+                    class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold {{ request()->is('admin/mutasi-barang*') ? 'bg-secondary-container/40 text-secondary font-bold' : 'text-on-surface hover:bg-surface-container-high' }}">
+                    <span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+                    Mutasi Barang
                 </a>
                 <a href="{{ route('admin.notifikasi.index') }}"
                     class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold {{ request()->is('admin/notifikasi*') ? 'bg-secondary-container/40 text-secondary font-bold' : 'text-on-surface hover:bg-surface-container-high' }}">

@@ -308,6 +308,12 @@ class BarangController extends Controller
 
 public function destroy(Barang $barang)
 {
+    if ($barang->mutasiBarangs()->exists()) {
+        return redirect()
+            ->back()
+            ->with('error', "Barang \"{$barang->nama}\" tidak dapat dihapus karena sudah memiliki riwayat mutasi.");
+    }
+
     $namaBarang = $barang->nama;
     $fotoLama = $barang->foto;
 

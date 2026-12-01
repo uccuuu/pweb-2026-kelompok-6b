@@ -29,11 +29,19 @@
             </p>
         </div>
 
-        <a href="{{ route('admin.katalog') }}"
-           class="inline-flex items-center justify-center gap-2 rounded-full bg-white/80 px-5 py-3 text-sm font-bold text-on-surface shadow-sm transition hover:bg-white">
-            <span class="material-symbols-outlined text-lg">arrow_back</span>
-            Kembali ke Katalog
-        </a>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('admin.mutasi-barang.create', ['barang_id' => $barang->id]) }}"
+               class="inline-flex items-center justify-center gap-2 rounded-full bg-secondary px-5 py-3 text-sm font-bold text-on-secondary shadow-sm transition hover:brightness-105">
+                <span class="material-symbols-outlined text-lg">swap_horiz</span>
+                Mutasi Barang
+            </a>
+
+            <a href="{{ route('admin.katalog') }}"
+               class="inline-flex items-center justify-center gap-2 rounded-full bg-white/80 px-5 py-3 text-sm font-bold text-on-surface shadow-sm transition hover:bg-white">
+                <span class="material-symbols-outlined text-lg">arrow_back</span>
+                Kembali ke Katalog
+            </a>
+        </div>
     </div>
 
     {{-- Validation Errors --}}

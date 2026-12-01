@@ -6,6 +6,7 @@ use App\Models\Barang;
 use App\Models\Kategori;
 use App\Models\LaporanKerusakan;
 use App\Models\LaporanPenemuan;
+use App\Models\MutasiBarang;
 use App\Models\UnitKerja;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -28,7 +29,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // Akun uji (password semua: "password")
-        User::firstOrCreate(['email' => 'admin@inventra.test'], [
+        $admin = User::firstOrCreate(['email' => 'admin@inventra.test'], [
             'name' => 'Admin Inventra',
             'password' => 'password',
             'role' => 'admin',
@@ -113,5 +114,25 @@ class DatabaseSeeder extends Seeder
                 'user_id' => null,
             ]);
         }
+
+        // Contoh riwayat mutasi barang antar-Unit Kerja (idempotent)
+        MutasiBarang::firstOrCreate([
+            'barang_id' => $createdBarangs['INV-006']->id,
+            'unit_asal_id' => $units['Unit Teknologi Informasi']->id,
+            'unit_tujuan_id' => $units['Unit Akademik']->id,
+        ], [
+            'kode_inventaris' => $createdBarangs['INV-006']->kode_inventaris,
+            'nama_barang' => $createdBarangs['INV-006']->nama,
+            'unit_asal_nama' => 'Unit Teknologi Informasi',
+            'unit_tujuan_nama' => 'Unit Akademik',
+            'pic_asal_id' => null,
+            'pic_asal_nama' => null,
+            'pic_tujuan_id' => null,
+            'pic_tujuan_nama' => null,
+            'tanggal_mutasi' => now()->subDay(),
+            'keterangan' => 'Pemindahan proyektor bersama untuk kebutuhan presentasi ruang rapat Unit Akademik.',
+            'user_id' => $admin->id,
+            'petugas_nama' => $admin->name,
+        ]);
     }
 }

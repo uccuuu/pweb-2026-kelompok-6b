@@ -89,4 +89,11 @@ class Barang extends Model
     {
         return $this->hasMany(LaporanKerusakan::class);
     }
+
+    public function mutasiBarangs(): HasMany
+    {
+        return $this->hasMany(MutasiBarang::class)
+            ->orderByDesc('tanggal_mutasi')
+            ->orderByDesc('id');
+    }
 }

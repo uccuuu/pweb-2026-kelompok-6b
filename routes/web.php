@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\LaporanKerusakanController;
 use App\Http\Controllers\Admin\LaporanPenemuanController;
+use App\Http\Controllers\Admin\MutasiBarangController;
 use App\Http\Controllers\Admin\NotifikasiController as AdminNotifikasiController;
 use App\Http\Controllers\Admin\QrCodeController;
 use App\Http\Controllers\Admin\StafController;
@@ -150,6 +151,14 @@ Route::put('/profil', [AuthController::class, 'updateProfile'])
         ->except(['show'])
         ->parameters(['staf' => 'staf'])
         ->names('admin.staf');
+
+    // Mutasi Barang antar-Unit Kerja
+    Route::get('/mutasi-barang', [MutasiBarangController::class, 'index'])
+        ->name('admin.mutasi-barang.index');
+    Route::get('/mutasi-barang/create', [MutasiBarangController::class, 'create'])
+        ->name('admin.mutasi-barang.create');
+    Route::post('/mutasi-barang', [MutasiBarangController::class, 'store'])
+        ->name('admin.mutasi-barang.store');
 
     // Laporan Penemuan Barang
     Route::get('/laporan-penemuan', [LaporanPenemuanController::class, 'index'])
