@@ -11,6 +11,27 @@
     {{-- Navigasi Staf --}}
 <nav class="flex items-center gap-2 bg-surface-container-lowest/80 backdrop-blur-md p-2 rounded-full shadow-[0_12px_32px_-4px_rgba(23,34,34,0.06)]">
 
+    {{-- Dashboard --}}
+    <a
+        href="{{ route('staf.dashboard') }}"
+        aria-label="Dashboard"
+        title="Dashboard"
+        @class([
+            'flex items-center gap-2 px-4 h-12 rounded-full transition-all',
+            'bg-secondary text-on-secondary shadow-md' => request()->routeIs('staf.dashboard'),
+            'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->routeIs('staf.dashboard'),
+        ])
+        @if(request()->routeIs('staf.dashboard')) aria-current="page" @endif
+    >
+        <span class="material-symbols-outlined text-[22px]">
+            grid_view
+        </span>
+
+        <span class="font-label-md text-label-md font-medium">
+            Dashboard
+        </span>
+    </a>
+
     {{-- Scan QR Code --}}
     <a
         href="{{ route('staf.scan-qr') }}"

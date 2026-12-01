@@ -2,6 +2,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BarangController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\LaporanKerusakanController;
 use App\Http\Controllers\Admin\LaporanPenemuanController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Admin\UnitKerjaController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Publik\InformasiBarangPublikController;
 use App\Http\Controllers\Staf\BarangController as StafBarangController;
+use App\Http\Controllers\Staf\DashboardController as StafDashboardController;
 use App\Http\Controllers\Staf\LaporanPenemuanController as StafLaporanPenemuanController;
 use App\Http\Controllers\Staf\NotifikasiController as StafNotifikasiController;
 use App\Http\Controllers\Staf\ScanQrController;
@@ -81,7 +83,7 @@ Route::get('/qr/{qr_token}/laporan-kerusakan/{laporan_id}/sukses', [
 Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
 
     // Dashboard Inventaris
-    Route::view('/dashboard', 'admin.dashboard')
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])
         ->name('admin.dashboard');
 
         // Edit Profil
@@ -146,6 +148,10 @@ Route::put('/profil', [AuthController::class, 'updateProfile'])
 
 // Halaman Staf
 Route::prefix('staf')->middleware(['auth', 'role:staf'])->group(function () {
+
+    // Dashboard Staf
+    Route::get('/dashboard', [StafDashboardController::class, 'index'])
+        ->name('staf.dashboard');
 
     // Detail Barang dari QR Code (Internal Staf)
     Route::get('/barang/{token}', [StafBarangController::class, 'show'])
