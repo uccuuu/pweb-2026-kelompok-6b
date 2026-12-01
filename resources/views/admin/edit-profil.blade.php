@@ -1,15 +1,21 @@
-@extends('layouts.admin')
+@php
+    $isAdmin = auth()->user()->isAdmin();
+    $homeRoute = $isAdmin ? route('admin.dashboard') : route('staf.scan-qr');
+    $updateRoute = $isAdmin ? route('admin.profil.update') : route('staf.profil.update');
+@endphp
+
+@extends($isAdmin ? 'layouts.admin' : 'layouts.staff')
 
 @section('title', 'Edit Profil - Inventra')
 
 @section('content')
-<main class="mx-auto w-full max-w-7xl px-5 pb-16 pt-18 lg:px-10">
+<main class="mx-auto w-full max-w-7xl px-5 pb-16 pt-24 lg:px-10">
 
     {{-- Breadcrumb --}}
 <div class="mx-auto mb-6 w-full max-w-xl">
     <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-on-surface-variant">
-        <a href="{{ route('admin.dashboard') }}" class="hover:text-secondary">
-            Manajemen Aset Unit Kerja
+        <a href="{{ $homeRoute }}" class="hover:text-secondary">
+            {{ $isAdmin ? 'Manajemen Aset Unit Kerja' : 'Beranda Staf' }}
         </a>
         <span>/</span>
         <span class="text-secondary">Edit Profil</span>
@@ -49,7 +55,7 @@
 
     {{-- Form Edit Profil --}}
     <form
-        action="{{ route('admin.profil.update') }}"
+        action="{{ $updateRoute }}"
         method="POST"
         enctype="multipart/form-data"
         id="profileForm"
@@ -163,7 +169,7 @@
                 <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
 
                     <a
-                        href="{{ route('admin.dashboard') }}"
+                        href="{{ $homeRoute }}"
                         class="inline-flex items-center justify-center rounded-full bg-surface-container-low px-6 py-3 text-sm font-bold text-on-surface transition hover:bg-surface-container-high"
                     >
                         Batal

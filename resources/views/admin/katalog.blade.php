@@ -6,25 +6,16 @@
 @section('content')
 
 @php
-    $totalBarang = $barangs->count();
+    $totalBarang = method_exists($barangs, 'total') ? $barangs->total() : $barangs->count();
 
-    $daftarUnit = $barangs
+    $daftarUnit = $daftarUnit ?? $barangs
         ->pluck('lokasi')
         ->filter()
         ->unique()
         ->values();
 
-    $daftarJenis = $barangs
-        ->pluck('jenis')
-        ->filter()
-        ->unique()
-        ->values();
-
-    $daftarKondisi = $barangs
-        ->pluck('kondisi')
-        ->filter()
-        ->unique()
-        ->values();
+    $daftarJenis = $daftarJenis ?? collect(['Individu', 'Bersama']);
+    $daftarKondisi = $daftarKondisi ?? collect(['Baik', 'Butuh Pemeliharaan', 'Rusak']);
 
     $lokasi = $daftarUnit->all();
 @endphp
@@ -54,6 +45,10 @@
                         <!-- Search -->
                         <form method="GET" action="{{ url()->current() }}"
                             class="relative flex items-center min-w-[320px] lg:w-96 bg-surface-container-lowest/90 backdrop-blur-md rounded-full shadow-[0_12px_32px_-4px_rgba(23,34,34,0.06)] px-4 py-2.5 transition-all focus-within:ring-2 focus-within:ring-[#AFC7D0]">
+
+                            <input type="hidden" name="jenis_penggunaan" value="{{ request('jenis_penggunaan') }}">
+                            <input type="hidden" name="unit_kerja" value="{{ request('unit_kerja') }}">
+                            <input type="hidden" name="kondisi" value="{{ request('kondisi') }}">
 
                             <span class="material-symbols-outlined text-[20px] text-tertiary mr-2.5">
                                 search
@@ -104,7 +99,7 @@
                                     'name' => 'unit_kerja',
                                     'label' => 'Semua Unit Kerja',
                                     'options' => $lokasi,
-                                    'selected' => request('lokasi_kerja'),
+                                    'selected' => request('unit_kerja'),
                                 ],
                                 [
                                     'name' => 'kondisi',
@@ -196,6 +191,11 @@
 
             </div>
 
+            @if (method_exists($barangs, 'hasPages') && $barangs->hasPages())
+                <div class="mt-8">
+                    {{ $barangs->links() }}
+                </div>
+            @endif
 
         </div>
     </div>

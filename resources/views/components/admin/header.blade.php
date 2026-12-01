@@ -43,17 +43,62 @@
 
         <!-- Kategori -->
         <a
-            href="{{ url('/admin/kategori') }}"
+            href="{{ route('admin.kategori.index') }}"
             aria-label="Kategori"
             title="Kategori"
             @class([
                 'w-12 h-12 rounded-full flex items-center justify-center transition-all',
-                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/kategori'),
-                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/kategori'),
+                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/kategori*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/kategori*'),
             ])
-            @if(request()->is('admin/kategori')) aria-current="page" @endif
+            @if(request()->is('admin/kategori*')) aria-current="page" @endif
         >
             <span class="material-symbols-outlined text-[22px]">label</span>
+        </a>
+
+        <!-- Unit Kerja -->
+        <a
+            href="{{ route('admin.unit-kerja.index') }}"
+            aria-label="Unit Kerja"
+            title="Unit Kerja"
+            @class([
+                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
+                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/unit-kerja*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/unit-kerja*'),
+            ])
+            @if(request()->is('admin/unit-kerja*')) aria-current="page" @endif
+        >
+            <span class="material-symbols-outlined text-[22px]">business</span>
+        </a>
+
+        <!-- Kelola Staf -->
+        <a
+            href="{{ route('admin.staf.index') }}"
+            aria-label="Kelola Staf"
+            title="Kelola Staf"
+            @class([
+                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
+                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/staf*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/staf*'),
+            ])
+            @if(request()->is('admin/staf*')) aria-current="page" @endif
+        >
+            <span class="material-symbols-outlined text-[22px]">group</span>
+        </a>
+
+        <!-- Laporan Penemuan -->
+        <a
+            href="{{ route('admin.laporan-penemuan') }}"
+            aria-label="Laporan Penemuan"
+            title="Laporan Penemuan"
+            @class([
+                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
+                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/laporan-penemuan*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/laporan-penemuan*'),
+            ])
+            @if(request()->is('admin/laporan-penemuan*')) aria-current="page" @endif
+        >
+            <span class="material-symbols-outlined text-[22px]">assignment_turned_in</span>
         </a>
 
         <!-- Laporan Kerusakan -->

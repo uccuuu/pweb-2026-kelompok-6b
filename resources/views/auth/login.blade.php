@@ -111,14 +111,27 @@
         </div>
     </form>
 
-    <!-- Footer Register Link -->
-    <div class="mt-8 pt-6 border-t border-outline-variant/30 text-center">
+    <!-- Footer Register & Public Guest Access -->
+    <div class="mt-8 pt-6 border-t border-outline-variant/30 text-center space-y-4">
         <p class="font-body-md text-sm text-tertiary">
             Belum memiliki akun staf?
             <a href="{{ route('register') }}" class="font-bold text-secondary hover:underline ml-1">
                 Daftar akun baru
             </a>
         </p>
+
+        <div class="rounded-2xl bg-surface-container-low/80 p-4 border border-outline-variant/30">
+            <p class="text-xs font-semibold text-on-surface-variant mb-2">
+                Menemukan barang inventaris kantor?
+            </p>
+            <a
+                href="{{ route('publik.scan') }}"
+                class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-container px-4 py-2 text-xs font-bold text-on-primary-fixed hover:brightness-95 transition"
+            >
+                <span class="material-symbols-outlined text-[16px]">qr_code_scanner</span>
+                <span>Pindai QR / Lapor Penemuan Tanpa Login</span>
+            </a>
+        </div>
     </div>
 
 </div>

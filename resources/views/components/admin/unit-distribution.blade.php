@@ -42,7 +42,7 @@
                 <div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
                     <div
                         class="h-full {{ $unit['warna'] }} rounded-full"
-                        style="width: {{ $unit['jumlah'] }}%">
+                        style="width: {{ $unit['persentase'] ?? min(100, (int) $unit['jumlah']) }}%">
                     </div>
                 </div>
             </div>

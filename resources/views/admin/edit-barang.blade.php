@@ -212,6 +212,19 @@
                         @enderror
                     </div>
 
+                    <div class="mb-5">
+                        <label for="no_wa_pic" class="mb-2 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+                            Nomor WhatsApp PIC
+                        </label>
+                        <input type="tel" id="no_wa_pic" name="no_wa_pic"
+                            value="{{ old('no_wa_pic', $barang->no_wa_pic) }}"
+                            placeholder="Contoh: 081234567890"
+                            class="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-4 py-3 text-sm outline-none transition focus:border-secondary">
+                        @error('no_wa_pic')
+                            <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <div class="flex gap-3 rounded-2xl bg-secondary/5 p-4">
                         <span class="material-symbols-outlined text-secondary">notifications_active</span>
                         <p class="text-xs leading-relaxed text-on-surface-variant">
@@ -249,6 +262,18 @@
                         @endforeach
                         </div>
                         @error('kondisi')
+                            <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mb-5">
+                        <label for="tanggal_perolehan" class="mb-2 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+                            Tanggal Perolehan
+                        </label>
+                        <input type="date" id="tanggal_perolehan" name="tanggal_perolehan"
+                            value="{{ old('tanggal_perolehan', optional($barang->tanggal_perolehan)->format('Y-m-d')) }}"
+                            class="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-4 py-3 text-sm outline-none transition focus:border-secondary">
+                        @error('tanggal_perolehan')
                             <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
                         @enderror
                     </div>

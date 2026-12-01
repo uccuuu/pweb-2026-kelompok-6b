@@ -29,7 +29,15 @@
 >
 
 
-    @if (request()->is('admin/dashboard') || request()->is('admin/katalog') || request()->is('admin/kategori') || request()->is('admin/laporan-kerusakan'))
+    @if (
+        request()->is('admin/dashboard')
+        || request()->is('admin/katalog')
+        || request()->is('admin/kategori*')
+        || request()->is('admin/unit-kerja*')
+        || request()->is('admin/staf*')
+        || request()->is('admin/laporan-penemuan*')
+        || request()->is('admin/laporan-kerusakan')
+    )
         @include('components.admin.header')
     @endif
 

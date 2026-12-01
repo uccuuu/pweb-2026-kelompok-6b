@@ -1,17 +1,18 @@
-
 @props([
     'nama',
-    'kode',
-    'deskripsi',
+    'deskripsi' => null,
+    'jumlahBarang' => 0,
+    'editUrl',
+    'deleteUrl',
+    'detailUrl' => null,
     'icon' => 'category',
     'iconBackground' => 'bg-secondary-container/30',
     'iconColor' => 'text-secondary',
-    'jumlahBarang' => 0,
-    'unitDominan' => [],
-    'isNew' => false,
-    'canDelete' => false,
-    'deleteMessage' => '',
 ])
+
+@php
+    $canDelete = (int) $jumlahBarang === 0;
+@endphp
 
 <div class="group relative rounded-2xl bg-surface-bright hover:bg-surface-container-low transition-all duration-200 p-6 shadow-sm hover:shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-6">
 
@@ -28,56 +29,76 @@
         {{-- Detail --}}
         <div class="flex flex-col gap-2">
 
-            {{-- Nama dan Kode --}}
+            {{-- Nama --}}
             <div class="flex flex-wrap items-center gap-2.5">
-
                 <span class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">
                     {{ $nama }}
                 </span>
 
-                <span class="font-mono text-label-sm font-bold bg-surface-container px-2.5 py-0.5 rounded-full text-on-surface-variant">
-                    {{ $kode }}
+                <span class="flex items-center gap-1.5 font-label-sm text-label-sm font-semibold bg-surface-container px-3 py-0.5 rounded-full text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[16px]">inventory_2</span>
+                    {{ $jumlahBarang }} Barang
                 </span>
             </div>
 
             {{-- Deskripsi --}}
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-                {{ $deskripsi }}
+                {{ $deskripsi ?: 'Belum ada deskripsi untuk kategori ini.' }}
             </p>
         </div>
     </div>
 
     {{-- Actions --}}
-    <div class="flex items-center gap-2 shrink-0 self-end lg:self-center">
+    <div class="flex flex-wrap items-center gap-2 shrink-0 self-end lg:self-center">
 
         {{-- Edit --}}
-        <button
-            type="button"
-            class="w-10 h-10 rounded-full bg-surface-container-lowest hover:bg-surface-container-high flex items-center justify-center text-on-surface transition-all shadow-sm"
-            title="Edit"
+        <a
+            href="{{ $editUrl }}"
+            class="h-10 px-4 rounded-full bg-surface-container-lowest hover:bg-surface-container-high flex items-center gap-1.5 text-on-surface font-label-md text-label-md font-medium transition-all shadow-sm"
+            title="Edit Kategori"
         >
-            <span class="material-symbols-outlined text-[20px]">edit</span>
-        </button>
+            <span class="material-symbols-outlined text-[18px]">edit</span>
+            <span>Edit</span>
+        </a>
 
         {{-- Detail Aset --}}
         <a
-            href="{{ url('/admin/katalog') }}"
+            href="{{ $detailUrl ?? route('admin.katalog') }}"
             class="h-10 px-4 rounded-full bg-surface-container-lowest hover:bg-surface-container-high flex items-center gap-1.5 text-on-surface font-label-md text-label-md transition-all shadow-sm"
-            title="Katalog Terkait"
+            title="Lihat Katalog Aset"
         >
             <span class="material-symbols-outlined text-[18px]">visibility</span>
             <span>Detail Aset</span>
         </a>
 
         {{-- Hapus --}}
+        @if ($canDelete)
+            <form
+                action="{{ $deleteUrl }}"
+                method="POST"
+                onsubmit="return confirm({{ \Illuminate\Support\Js::from('Yakin ingin menghapus kategori "' . $nama . '"?') }})"
+            >
+                @csrf
+                @method('DELETE')
+                <button
+                    type="submit"
+                    class="h-10 px-4 rounded-full bg-error-container hover:bg-error hover:text-on-error text-on-error-container flex items-center gap-1.5 font-label-md text-label-md font-bold transition-all shadow-sm cursor-pointer"
+                    title="Hapus Kategori"
+                >
+                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                    <span>Hapus</span>
+                </button>
+            </form>
+        @else
             <button
                 type="button"
-                onclick="document.getElementById('modal-hapus').classList.remove('hidden')"
-                class="h-10 px-4 rounded-full bg-error-container hover:bg-error hover:text-on-error text-on-error-container flex items-center gap-1.5 font-label-md text-label-md font-bold transition-all shadow-sm"
-                title="Hapus Kategori"
+                disabled
+                class="h-10 px-4 rounded-full bg-surface-container text-on-surface-variant/60 flex items-center gap-1.5 font-label-md text-label-md font-bold cursor-not-allowed"
+                title="Tidak dapat dihapus karena masih digunakan oleh {{ $jumlahBarang }} barang"
             >
                 <span class="material-symbols-outlined text-[18px]">delete</span>
                 <span>Hapus</span>
             </button>
+        @endif
     </div>
 </div>

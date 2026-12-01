@@ -2,6 +2,7 @@
     'barang',
     'tipe' => 'Individu',
     'showQrButton' => true,
+    'showSelfLabel' => true,
 ])
 
 @php
@@ -26,7 +27,7 @@
 
                 <div class="flex min-w-0 flex-col leading-tight">
                     <span class="truncate text-xs font-bold text-[#151C27]">
-                        {{ $barang['pic'] }}{{ $isIndividu ? ' (Anda)' : '' }}
+                        {{ $barang['pic'] }}{{ ($isIndividu && $showSelfLabel) ? ' (Anda)' : '' }}
                     </span>
                     <span class="truncate text-[10px] text-[#474835]">
                         {{ $barang['jabatan'] }}
@@ -88,7 +89,7 @@
     <div class="mt-6 pt-2">
         <button
             type="button"
-            onclick="openQrModal(@js($barang['kode']), @js($barang['nama']), @js($barang['qr_url']))"
+            onclick="openQrModal(@js($barang['kode']), @js($barang['nama']), @js($barang['qr_url']), @js($barang['qr_download_url']))"
             class="flex w-full items-center justify-center gap-2 rounded-full {{ $isIndividu ? 'bg-[#E7F653] text-[#151C27] hover:bg-[#DCEB3C]' : 'bg-[#E7EEFE] text-[#151C27] hover:bg-[#E2E8F8]' }} px-4 py-3 text-xs font-bold transition-all"
         >
             <span class="material-symbols-outlined text-lg">

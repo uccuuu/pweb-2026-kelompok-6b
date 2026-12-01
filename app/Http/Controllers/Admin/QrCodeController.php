@@ -4,23 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Barang;
-use Endroid\QrCode\Builder\Builder;
-use Endroid\QrCode\Writer\SvgWriter;
+use App\Services\QrCodeService;
 
 class QrCodeController extends Controller
 {
-    public function show(Barang $barang)
+    public function show(Barang $barang, QrCodeService $qrCodeService)
     {
-        $url = route('barang.qr.show', $barang->qr_token);
-
-        $result = (new Builder(
-            writer: new SvgWriter(),
-            data: $url,
-            size: 300,
-            margin: 10,
-        ))->build();
-
-        return response($result->getString())
+        return response($qrCodeService->generateSvg($barang))
             ->header('Content-Type', 'image/svg+xml');
     }
 }

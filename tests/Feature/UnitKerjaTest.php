@@ -7,8 +7,6 @@ use App\Models\Kategori;
 use App\Models\UnitKerja;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -16,32 +14,6 @@ use Tests\TestCase;
 class UnitKerjaTest extends TestCase
 {
     use RefreshDatabase;
-
-    private string $viewStubPath;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->viewStubPath = storage_path('framework/testing/view-stubs');
-        $unitKerjaViewDir = $this->viewStubPath.'/admin/unit-kerja';
-        File::ensureDirectoryExists($unitKerjaViewDir);
-
-        File::put($unitKerjaViewDir.'/index.blade.php', 'unit-kerja-index');
-        File::put($unitKerjaViewDir.'/create.blade.php', 'unit-kerja-create');
-        File::put($unitKerjaViewDir.'/edit.blade.php', 'unit-kerja-edit');
-
-        View::addLocation($this->viewStubPath);
-    }
-
-    protected function tearDown(): void
-    {
-        if (File::isDirectory($this->viewStubPath)) {
-            File::deleteDirectory($this->viewStubPath);
-        }
-
-        parent::tearDown();
-    }
 
     private function createAdmin(): User
     {
@@ -97,11 +69,36 @@ class UnitKerjaTest extends TestCase
     public function test_admin_can_render_index_create_and_edit_pages(): void
     {
         $admin = $this->createAdmin();
-        $unit = UnitKerja::create(['nama' => 'Unit Administrasi']);
+        $unit = UnitKerja::create([
+            'nama' => 'Unit Administrasi',
+            'keterangan' => 'Mengelola administrasi umum',
+        ]);
 
-        $this->actingAs($admin)->get(route('admin.unit-kerja.index'))->assertStatus(200);
-        $this->actingAs($admin)->get(route('admin.unit-kerja.create'))->assertStatus(200);
-        $this->actingAs($admin)->get(route('admin.unit-kerja.edit', $unit))->assertStatus(200);
+        $this->actingAs($admin)
+            ->get(route('admin.unit-kerja.index'))
+            ->assertStatus(200)
+            ->assertSee('Unit Kerja')
+            ->assertSee('Unit Administrasi')
+            ->assertSee('Mengelola administrasi umum')
+            ->assertSee(route('admin.unit-kerja.create'), false)
+            ->assertSee(route('admin.unit-kerja.edit', $unit), false)
+            ->assertSee(route('admin.unit-kerja.destroy', $unit), false)
+            ->assertSee(route('admin.kategori.index'), false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.unit-kerja.create'))
+            ->assertStatus(200)
+            ->assertSee('Tambah Unit Kerja')
+            ->assertSee(route('admin.unit-kerja.store'), false)
+            ->assertSee(route('admin.kategori.index'), false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.unit-kerja.edit', $unit))
+            ->assertStatus(200)
+            ->assertSee('Edit Unit Kerja')
+            ->assertSee('Unit Administrasi')
+            ->assertSee(route('admin.unit-kerja.update', $unit), false)
+            ->assertSee(route('admin.kategori.index'), false);
     }
 
     public function test_index_provides_ordered_units_with_counts_and_query_string(): void

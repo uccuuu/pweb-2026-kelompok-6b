@@ -1,7 +1,12 @@
 @props([
     'asetTerbaru' => [],
+    'totalBarang' => null,
     'linkSemua' => '#',
 ])
+
+@php
+    $jumlahTotalAset = $totalBarang ?? count($asetTerbaru);
+@endphp
 
 {{-- Header --}}
 <div class="h-full flex flex-col bg-surface-container-lowest rounded-[28px] p-6 lg:p-7 shadow-[0_12px_32px_-4px_rgba(23,34,34,0.05)]">
@@ -27,10 +32,16 @@
                 {{-- PIC --}}
                 <div class="flex items-center justify-between mb-3 bg-surface-container-lowest px-3 py-1.5 rounded-full shadow-sm gap-2">
                     <div class="flex items-center gap-2 min-w-0">
-                        <img
-                            class="w-6 h-6 rounded-full object-cover shrink-0"
-                            src="{{ $aset['foto_pic'] }}"
-                            alt="Foto {{ $aset['pic'] }}">
+                        @if (!empty($aset['foto_pic']))
+                            <img
+                                class="w-6 h-6 rounded-full object-cover shrink-0"
+                                src="{{ $aset['foto_pic'] }}"
+                                alt="Foto {{ $aset['pic'] }}">
+                        @else
+                            <div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-on-surface-variant">
+                                <span class="material-symbols-outlined text-[14px]">person</span>
+                            </div>
+                        @endif
 
                         <span class="font-label-sm text-label-sm font-bold text-on-surface truncate">
                             {{ $aset['pic'] }}
@@ -48,11 +59,15 @@
 
                 {{-- Informasi Aset --}}
                 <div class="flex items-center gap-4">
-                    <div class="w-20 h-20 rounded-2xl bg-surface-container-lowest flex items-center justify-center p-2 shadow-sm shrink-0">
-                        <img
-                            class="w-full h-full object-contain"
-                            src="{{ $aset['foto_barang'] }}"
-                            alt="{{ $aset['nama'] }}">
+                    <div class="w-20 h-20 rounded-2xl bg-surface-container-lowest flex items-center justify-center p-2 shadow-sm shrink-0 overflow-hidden">
+                        @if (!empty($aset['foto_barang']))
+                            <img
+                                class="w-full h-full object-contain"
+                                src="{{ $aset['foto_barang'] }}"
+                                alt="{{ $aset['nama'] }}">
+                        @else
+                            <span class="material-symbols-outlined text-3xl text-tertiary">devices</span>
+                        @endif
                     </div>
 
                     <div class="flex-1 min-w-0">
@@ -82,10 +97,16 @@
                         <x-admin.status-kondisi :kondisi="$aset['kondisi']" />
                     </span>
 
-                    <button type="button"
-                        class="px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold hover:brightness-105 transition-all">
-                        Kelola Aset
-                    </button>
+                    @if (!empty($aset['edit_url']))
+                        <a href="{{ $aset['edit_url'] }}"
+                            class="px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold hover:brightness-105 transition-all">
+                            Kelola Aset
+                        </a>
+                    @else
+                        <span class="px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold">
+                            Kelola Aset
+                        </span>
+                    @endif
                 </div>
             </div>
         @empty
@@ -99,14 +120,14 @@
                 </p>
             </div>
         @endforelse
-        </a>
     </div>
+
     {{-- Footer --}}
     <div class="mt-auto pt-5 flex items-center justify-end">
         <a href="{{ $linkSemua }}"
             class="inline-flex items-center gap-2 font-label-md text-label-md font-bold text-secondary hover:text-on-secondary-container transition-colors">
 
-            <span>Lihat Semua Aset ({{ count($asetTerbaru) }})</span>
+            <span>Lihat Semua Aset ({{ $jumlahTotalAset }})</span>
 
             <span class="material-symbols-outlined text-[18px]">
                 arrow_forward

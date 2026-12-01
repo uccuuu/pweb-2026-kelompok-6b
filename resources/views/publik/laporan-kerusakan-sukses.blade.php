@@ -55,23 +55,6 @@
         ? \Illuminate\Support\Facades\Storage::url($barang->foto)
         : null;
 
-    $nomorWhatsapp = $barang->pic?->nomor_whatsapp
-        ? preg_replace('/\D+/', '', $barang->pic->nomor_whatsapp)
-        : '';
-
-    if (str_starts_with($nomorWhatsapp, '0')) {
-        $nomorWhatsapp = '62' . substr($nomorWhatsapp, 1);
-    } elseif ($nomorWhatsapp !== '' && !str_starts_with($nomorWhatsapp, '62')) {
-        $nomorWhatsapp = '62' . $nomorWhatsapp;
-    }
-
-    $pesanWhatsapp = 'Halo, saya ingin menghubungi PIC terkait laporan kerusakan barang '
-        . $barang->nama
-        . ' dengan kode inventaris '
-        . $barang->kode_inventaris
-        . '. Nomor laporan: #' . $laporan->id
-        . '. Mohon informasi lebih lanjut. Terima kasih.';
-
     $lokasiBarang = $barang->lokasi_penempatan ?: 'Lokasi belum ditentukan';
 
     $tanggalWaktu = $laporan->waktu_lapor ?? $laporan->created_at;
@@ -267,24 +250,6 @@
                         <span class="material-symbols-outlined text-xl">arrow_back</span>
                         Kembali ke Informasi Barang
                     </a>
-
-                    @if ($nomorWhatsapp)
-                        <a
-                            href="https://wa.me/{{ $nomorWhatsapp }}?text={{ urlencode($pesanWhatsapp) }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="w-full bg-white border border-[#dce5e3] text-secondary py-3.5 px-6 rounded-full flex items-center justify-center gap-2 text-sm font-bold hover:bg-[#f5faf8] transition-all no-underline"
-                        >
-                            <span class="material-symbols-outlined text-xl">chat</span>
-                            Hubungi PIC via WhatsApp
-                            <span class="material-symbols-outlined text-base">arrow_outward</span>
-                        </a>
-                    @else
-                        <div class="w-full bg-surface-container-low text-tertiary py-3.5 px-6 rounded-full flex items-center justify-center gap-2 text-xs font-semibold">
-                            <span class="material-symbols-outlined text-lg">info</span>
-                            Kontak WhatsApp PIC belum tersedia
-                        </div>
-                    @endif
                 </div>
 
                 <!-- Ticket Footer -->
