@@ -1,9 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'Inventra - Dashboard')</title>
@@ -19,7 +18,7 @@
 </head>
 
 <body
-    class="min-h-screen font-body-md text-body-md text-on-surface antialiased"
+    class="min-h-screen font-body-md text-body-md text-on-surface antialiased overflow-x-hidden pb-20 lg:pb-0"
     style="background: linear-gradient(
         to bottom right,
         #B4CAD2 0%,
@@ -28,16 +27,7 @@
     );"
 >
 
-
-    @if (
-        request()->is('admin/dashboard')
-        || request()->is('admin/katalog')
-        || request()->is('admin/kategori*')
-        || request()->is('admin/unit-kerja*')
-        || request()->is('admin/staf*')
-        || request()->is('admin/laporan-penemuan*')
-        || request()->is('admin/laporan-kerusakan')
-    )
+    @if (request()->is('admin/*'))
         @include('components.admin.header')
     @endif
 

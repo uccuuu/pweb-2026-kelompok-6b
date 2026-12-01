@@ -5,7 +5,7 @@
 
 @section('content')
 <main class="w-full pt-8">
-    <div class="mx-auto max-w-7xl px-6 py-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-4 sm:py-6 pb-24 lg:pb-12">
 
         {{-- Judul Halaman --}}
         <div class="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">

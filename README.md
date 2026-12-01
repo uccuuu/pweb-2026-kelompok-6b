@@ -1,66 +1,120 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Inventra — Sistem Informasi Inventaris Barang Unit Kerja Berbasis QR Code
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Inventra** adalah aplikasi web manajemen inventaris barang unit kerja berbasis QR Code untuk membantu **Admin**, **Staf**, dan **Pengguna Publik (Guest)** dalam mengelola aset kantor, memindai identitas barang melalui QR Code, serta melaporkan dan menindaklanjuti penemuan maupun kerusakan barang secara terstruktur.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Autentikasi & Otorisasi
+- Registrasi (otomatis sebagai peran `staf`), login, logout, dan edit profil (termasuk unggah foto profil).
+- Pembatasan hak akses berbasis middleware peran (`role:admin`, `role:staf`) dan validasi kepemilikan PIC/Unit Kerja di sisi backend.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Peran Admin
+- **Dashboard Inventaris:** Ringkasan jumlah aset (total, individu, bersama), kategori, unit kerja, distribusi aset per unit kerja, aset terbaru, serta laporan kerusakan terbaru dari data aktual database.
+- **CRUD Katalog Barang:** Tambah, lihat, ubah, hapus (dengan konfirmasi), unggah foto barang (serta dukungan URL gambar eksternal), pencarian, filter, pagination, dan unduh QR Code (SVG).
+- **CRUD Kategori Barang:** Kelola kategori dengan pencarian, pagination, proteksi penghapusan bila masih dipakai barang, dan konfirmasi hapus.
+- **CRUD Unit Kerja:** Kelola unit kerja dengan pencarian, pagination, proteksi penghapusan bila masih dipakai staf/barang, dan konfirmasi hapus.
+- **CRUD Kelola Staf:** Kelola akun staf beserta unit kerja, pencarian, filter, pagination, dan konfirmasi hapus.
+- **Manajemen Laporan Penemuan:** Daftar, pencarian, filter status & unit kerja, detail, riwayat status, serta alur status (`Menunggu Verifikasi` → `Ditindaklanjuti` → `Selesai`, atau `Tolak Laporan` dengan alasan wajib).
+- **Manajemen Laporan Kerusakan:** Daftar, pencarian, filter status/sumber/unit kerja, detail, riwayat status, serta alur status (`Baru` → `Ditinjau` → `Dalam Perbaikan` → `Selesai`, atau `Tolak Laporan` dengan alasan wajib).
+- **Notifikasi Dalam Aplikasi:** Daftar dan dropdown notifikasi database untuk laporan penemuan & kerusakan baru.
 
-## Learning Laravel
+### Peran Staf
+- **Dashboard Staf:** Ringkasan barang individu, barang bersama unit kerja, laporan penemuan, dan jumlah notifikasi belum dibaca.
+- **Scan QR Code:** Pindai kamera atau cari kode inventaris secara internal.
+- **Barang Saya & Daftar Inventaris:** Lihat aset tanggung jawab pribadi & unit kerja, unduh/cetak QR, serta lihat daftar seluruh inventaris (read-only).
+- **Riwayat & Tindak Lanjut Laporan:** Lihat dan tangani laporan penemuan & laporan kerusakan terbatas pada barang individu miliknya dan barang bersama unit kerjanya.
+- **Notifikasi:** Terima notifikasi database otomatis dan tandai telah dibaca.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Akses Publik (Guest tanpa Login)
+- **Pindai / Cari Barang (`/scan` & `/qr/{qr_token}`):** Melihat informasi identitas aset tanpa membocorkan kontak privat (email/WhatsApp) PIC.
+- **Pelaporan Publik:** Kirim laporan penemuan atau laporan kerusakan melalui QR Code (dengan rate limiting `throttle:5,1`), serta halaman konfirmasi sukses yang dilindungi **Signed URL**.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Teknologi & Paket yang Digunakan
 
-## Laravel Sponsors
+- **Backend:** PHP `^8.4`, Laravel `^12.0`, Eloquent ORM, Blade
+- **Frontend:** Tailwind CSS, Vite `^6.4`, Alpine/Vanilla JS
+- **Database:** MySQL 8 (production) / SQLite (pengembangan & pengujian lokal)
+- **QR Code:** `endroid/qr-code` (`^6.0`)
+- **Pengujian:** PHPUnit `^11.5`
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## Cara Instalasi (Dari Clone Baru)
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```bash
+git clone https://github.com/uccuuu/pweb-2026-kelompok-6b.git
+cd pweb-2026-kelompok-6b
 
-## Contributing
+composer install
+npm install
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+cp .env.example .env
+php artisan key:generate
+```
 
-## Code of Conduct
+Secara default `.env.example` menggunakan SQLite. Buat file database SQLite (atau ubah konfigurasi `DB_*` di `.env` jika memakai MySQL), lalu jalankan migrasi, seeder, dan storage link:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+touch database/database.sqlite
+php artisan storage:link
+php artisan migrate --seed
+```
 
-## Security Vulnerabilities
+Jalankan server pengembangan (2 terminal):
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+npm run dev        # terminal 1
+php artisan serve  # terminal 2
+```
 
-## License
+Atau build aset produksi:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+npm run build
+```
+
+Untuk menjalankan pengujian otomatis:
+
+```bash
+php artisan test
+```
+
+---
+
+## Akun Uji (Hasil `php artisan migrate --seed`)
+
+| Peran | Nama | Unit Kerja | Email | Password |
+| :--- | :--- | :--- | :--- | :--- |
+| **Admin** | Admin Inventra | — | `admin@inventra.test` | `password` |
+| **Staf** | Budi Santoso | Unit Administrasi | `budi@inventra.test` | `password` |
+| **Staf** | Sari Wulandari | Unit Teknologi Informasi | `sari@inventra.test` | `password` |
+
+*(Untuk lingkungan staging/production, tersedia pula `DemoDataSeeder` yang membaca kredensial dari environment variables `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD`, dan `DEMO_STAF_PASSWORD` tanpa menimpa data yang sudah ada.)*
+
+---
+
+## Anggota Tim (Kelompok 6B)
+
+*(Lengkapi nama lengkap, NIM, dan peran resmi masing-masing anggota sebelum pengumpulan final.)*
+
+| No | Nama | NIM | Peran |
+| :--- | :--- | :--- | :--- |
+| 1 | *(Isi Nama Anggota 1)* | *(Isi NIM)* | Project Manager |
+| 2 | *(Isi Nama Anggota 2)* | *(Isi NIM)* | Backend Developer |
+| 3 | *(Isi Nama Anggota 3)* | *(Isi NIM)* | Backend Developer |
+| 4 | *(Isi Nama Anggota 4)* | *(Isi NIM)* | Frontend / UI Developer |
+| 5 | *(Isi Nama Anggota 5)* | *(Isi NIM)* | Frontend / UI Developer |
+| 6 | *(Isi Nama Anggota 6)* | *(Isi NIM)* | Database & QA Engineer |
+| 7 | *(Isi Nama Anggota 7 / opsional jika 6 orang)* | *(Isi NIM)* | Dokumentasi & DevOps |
+
+---
+
+## Tautan
+
+- **Repositori GitHub:** `https://github.com/uccuuu/pweb-2026-kelompok-6b`
+- **Deploy Online (Railway):** `https://inventraaa.up.railway.app`
+- **Video Demo:** *(Tambahkan tautan video demo 3–5 menit sebelum pengumpulan)*

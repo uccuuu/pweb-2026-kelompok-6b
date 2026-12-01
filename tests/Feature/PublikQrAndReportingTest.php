@@ -10,6 +10,7 @@ use App\Models\UnitKerja;
 use App\Models\User;
 use App\Notifications\LaporanPenemuanNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -129,12 +130,19 @@ class PublikQrAndReportingTest extends TestCase
         $this->assertSame('Budi Santoso', $laporan->nama_penemu);
         $this->assertSame('Lobi Gedung Utama', $laporan->lokasi_penemuan);
         $this->assertSame('Ditemukan di meja resepsionis', $laporan->keterangan);
+        $this->assertSame(LaporanPenemuan::STATUS_MENUNGGU_VERIFIKASI, $laporan->status);
         $this->assertNotNull($laporan->waktu_lapor);
 
-        $response->assertRedirect(route('publik.barang.laporan-penemuan-sukses', [
-            'qr_token' => $barang->qr_token,
-            'laporan_id' => $laporan->id,
-        ]));
+        $response->assertRedirect();
+        $redirectLocation = $response->headers->get('Location');
+        $this->assertStringContainsString(
+            route('publik.barang.laporan-penemuan-sukses', [
+                'qr_token' => $barang->qr_token,
+                'laporan_id' => $laporan->id,
+            ]),
+            (string) $redirectLocation
+        );
+        $this->assertStringContainsString('signature=', (string) $redirectLocation);
 
         // Verifikasi notifikasi database terkirim ke PIC (UC-14)
         $this->assertDatabaseHas('notifications', [
@@ -143,11 +151,14 @@ class PublikQrAndReportingTest extends TestCase
             'type' => LaporanPenemuanNotification::class,
         ]);
 
-        // Verifikasi halaman sukses laporan penemuan
-        $suksesResponse = $this->get(route('publik.barang.laporan-penemuan-sukses', [
+        // Verifikasi URL tanpa signature ditolak (mencegah enumerasi laporan orang lain)
+        $this->get(route('publik.barang.laporan-penemuan-sukses', [
             'qr_token' => $barang->qr_token,
             'laporan_id' => $laporan->id,
-        ]));
+        ]))->assertStatus(403);
+
+        // Verifikasi halaman sukses laporan penemuan melalui signed URL
+        $suksesResponse = $this->get((string) $redirectLocation);
 
         $suksesResponse->assertStatus(200);
         $suksesResponse->assertSee('Laporan Penemuan Berhasil Dikirim');
@@ -207,15 +218,24 @@ class PublikQrAndReportingTest extends TestCase
         $this->assertNull($laporan->user_id);
         $this->assertSame(LaporanKerusakan::STATUS_BARU, $laporan->status);
 
-        $response->assertRedirect(route('publik.barang.laporan-sukses', [
-            'qr_token' => $barang->qr_token,
-            'laporan_id' => $laporan->id,
-        ]));
+        $response->assertRedirect();
+        $redirectLocation = $response->headers->get('Location');
+        $this->assertStringContainsString(
+            route('publik.barang.laporan-sukses', [
+                'qr_token' => $barang->qr_token,
+                'laporan_id' => $laporan->id,
+            ]),
+            (string) $redirectLocation
+        );
+        $this->assertStringContainsString('signature=', (string) $redirectLocation);
 
-        $suksesResponse = $this->get(route('publik.barang.laporan-sukses', [
+        // URL tanpa signature ditolak (403)
+        $this->get(route('publik.barang.laporan-sukses', [
             'qr_token' => $barang->qr_token,
             'laporan_id' => $laporan->id,
-        ]));
+        ]))->assertStatus(403);
+
+        $suksesResponse = $this->get((string) $redirectLocation);
 
         $suksesResponse->assertStatus(200);
         $suksesResponse->assertSee('Laporan Kerusakan Berhasil Dikirim');
@@ -255,12 +275,12 @@ class PublikQrAndReportingTest extends TestCase
             'waktu_lapor' => now(),
         ]);
 
-        $this->get(route('publik.barang.laporan-penemuan-sukses', [
+        $this->get(URL::temporarySignedRoute('publik.barang.laporan-penemuan-sukses', now()->addHour(), [
             'qr_token' => $barangB->qr_token,
             'laporan_id' => $laporanPenemuan->id,
         ]))->assertNotFound();
 
-        $this->get(route('publik.barang.laporan-sukses', [
+        $this->get(URL::temporarySignedRoute('publik.barang.laporan-sukses', now()->addHour(), [
             'qr_token' => $barangB->qr_token,
             'laporan_id' => $laporanKerusakan->id,
         ]))->assertNotFound();

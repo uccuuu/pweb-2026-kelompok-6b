@@ -14,8 +14,8 @@
         ->values();
 @endphp
 
-<main class="w-full pt-24 min-h-[calc(100vh-100px)]">
-    <div class="mx-auto px-10 pt-1 pb-4">
+<main class="w-full pt-4 lg:pt-8 pb-24 lg:pb-12 min-h-[calc(100vh-100px)]">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 pt-1 pb-4">
         <div class="flex flex-col w-full pb-16">
 
             {{-- Header Halaman --}}
@@ -39,38 +39,36 @@
             {{-- Toolbar --}}
             <section class="flex flex-col gap-4 mb-8">
 
-                <div class="flex flex-col gap-4 bg-surface-container-lowest/90 backdrop-blur-md rounded-lg shadow-sm p-4 lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex flex-col gap-3.5 bg-surface-container-lowest/90 backdrop-blur-md rounded-3xl shadow-sm p-4 sm:p-5">
 
-                    {{-- Tab --}}
-                    <div class="flex items-center rounded-full bg-surface-container p-1 w-fit shrink-0">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 min-w-0">
+                        {{-- Tab --}}
+                        <div class="flex items-center rounded-full bg-surface-container p-1 w-full sm:w-fit shrink-0">
 
-                        <button
-                            id="tab-individu"
-                            type="button"
-                            onclick="switchCategory('individu')"
-                            class="flex items-center gap-2 rounded-full bg-surface-container-lowest px-5 py-2.5 text-sm font-semibold text-on-surface shadow-sm transition-all"
-                        >
-                            <span class="material-symbols-outlined text-lg text-secondary">person</span>
-                            Individu ({{ count($barangIndividu) }})
-                        </button>
+                            <button
+                                id="tab-individu"
+                                type="button"
+                                onclick="switchCategory('individu')"
+                                class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 rounded-full bg-surface-container-lowest px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold text-on-surface shadow-sm transition-all whitespace-nowrap cursor-pointer"
+                            >
+                                <span class="material-symbols-outlined text-lg text-secondary">person</span>
+                                Individu ({{ count($barangIndividu) }})
+                            </button>
 
-                        <button
-                            id="tab-bersama"
-                            type="button"
-                            onclick="switchCategory('bersama')"
-                            class="flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-on-surface-variant transition-all hover:text-on-surface"
-                        >
-                            <span class="material-symbols-outlined text-lg">groups</span>
-                            Bersama ({{ count($barangBersama) }})
-                        </button>
+                            <button
+                                id="tab-bersama"
+                                type="button"
+                                onclick="switchCategory('bersama')"
+                                class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold text-on-surface-variant transition-all hover:text-on-surface whitespace-nowrap cursor-pointer"
+                            >
+                                <span class="material-symbols-outlined text-lg">groups</span>
+                                Bersama ({{ count($barangBersama) }})
+                            </button>
 
-                    </div>
-
-                    {{-- Search dan Filter --}}
-                    <div class="flex w-full flex-col items-center gap-3 sm:flex-row lg:w-auto">
+                        </div>
 
                         {{-- Search --}}
-                        <div class="relative w-full lg:min-w-[320px] lg:w-96">
+                        <div class="relative w-full md:max-w-sm lg:max-w-md min-w-0">
                             <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-tertiary">
                                 search
                             </span>
@@ -79,33 +77,32 @@
                                 id="searchBarang"
                                 type="text"
                                 placeholder="Cari nama atau kode barang..."
-                                class="w-full rounded-full bg-surface-container-lowest/90 py-2.5 pl-11 pr-4 text-sm text-on-surface shadow-sm outline-none transition-all placeholder:text-tertiary focus:ring-2 focus:ring-[#AFC7D0]"
+                                class="w-full rounded-full bg-surface-container-low py-2.5 pl-11 pr-4 text-sm text-on-surface outline-none transition-all placeholder:text-tertiary focus:bg-surface-container-lowest focus:ring-2 focus:ring-[#AFC7D0]"
                             >
                         </div>
+                    </div>
 
-                        {{-- Filter --}}
-                        {{-- Filter --}}
-<div class="flex w-full shrink-0 items-center gap-2 overflow-x-auto pb-1 sm:w-auto sm:pb-0">
+                    {{-- Filter Kategori --}}
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
 
-    <button
-        type="button"
-        data-filter="semua"
-        class="filter-chip whitespace-nowrap rounded-full bg-primary-container px-4 py-2.5 text-xs font-bold text-on-primary-container shadow-sm transition-colors"
-    >
-        Semua
-    </button>
+                        <button
+                            type="button"
+                            data-filter="semua"
+                            class="filter-chip whitespace-nowrap rounded-full bg-primary-container px-4 py-2 text-xs font-bold text-on-primary-container shadow-sm transition-colors cursor-pointer"
+                        >
+                            Semua
+                        </button>
 
-    @foreach ($daftarKategori as $kategori)
-        <button
-            type="button"
-            data-filter="{{ strtolower($kategori) }}"
-            class="filter-chip whitespace-nowrap rounded-full bg-surface-container-lowest px-4 py-2.5 text-xs font-bold text-on-surface shadow-sm transition-colors hover:bg-surface-container-high"
-        >
-            {{ $kategori }}
-        </button>
-    @endforeach
+                        @foreach ($daftarKategori as $kategori)
+                            <button
+                                type="button"
+                                data-filter="{{ strtolower($kategori) }}"
+                                class="filter-chip whitespace-nowrap rounded-full bg-surface-container-low px-4 py-2 text-xs font-bold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
+                            >
+                                {{ $kategori }}
+                            </button>
+                        @endforeach
 
-</div>
                     </div>
 
                 </div>
@@ -126,7 +123,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6">
 
                     @foreach ($barangIndividu as $barang)
                         <x-staff.barang-card :barang="$barang" tipe="Individu" />
@@ -153,7 +150,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
 
                     @foreach ($barangBersama as $barang)
                         <x-staff.barang-card :barang="$barang" tipe="Bersama" />

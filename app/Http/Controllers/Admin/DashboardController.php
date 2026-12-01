@@ -72,10 +72,10 @@ class DashboardController extends Controller
             ->get()
             ->map(function (LaporanKerusakan $laporan) {
                 $barang = $laporan->barang;
-                $isBaru = $laporan->status === LaporanKerusakan::STATUS_BARU;
                 $waktu = $laporan->waktu_lapor ?? $laporan->created_at;
 
                 return [
+                    'id' => $laporan->id,
                     'barang' => $barang?->nama ?? 'Barang tidak ditemukan',
                     'kode' => $barang?->kode_inventaris ?? '-',
                     'unit' => $barang?->unitKerja?->nama ?? 'Tanpa Unit Kerja',
@@ -84,10 +84,9 @@ class DashboardController extends Controller
                     'deskripsi' => $laporan->deskripsi,
                     'kode_qr' => $barang?->qr_token ?? '-',
                     'ikon' => 'devices',
-                    'status' => $laporan->status,
-                    'status_class' => $isBaru
-                        ? 'bg-error/10 text-error'
-                        : 'bg-primary/20 text-on-surface',
+                    'status' => $laporan->normalized_status,
+                    'status_class' => $laporan->statusBadgeClass(),
+                    'detail_url' => route('admin.laporan-kerusakan.show', $laporan),
                 ];
             })
             ->all();

@@ -89,27 +89,11 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
-                            @if ($laporan['status'] === 'Baru')
-                                <button type="button"
-                                    class="px-3.5 py-1.5 rounded-full bg-surface-container-highest hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold transition-all">
-                                    Tandai Sedang Diperbaiki
-                                </button>
-
-                                <button type="button"
-                                    class="px-3.5 py-1.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-semibold shadow-sm hover:brightness-110 transition-all">
-                                    Validasi Admin
-                                </button>
-                            @else
-                                <button type="button"
-                                    class="px-3.5 py-1.5 rounded-full bg-surface-container-highest hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold transition-all">
-                                    Lihat Riwayat
-                                </button>
-
-                                <button type="button"
-                                    class="px-3.5 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold shadow-sm hover:brightness-95 transition-all">
-                                    Pergantian Sparepart
-                                </button>
-                            @endif
+                            <a href="{{ $laporan['detail_url'] ?? $linkSemua }}"
+                                class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-semibold shadow-sm hover:brightness-110 transition-all">
+                                <span>Detail & Tindak Lanjut</span>
+                                <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                            </a>
                         </div>
                     </div>
                 </div>

@@ -10,9 +10,9 @@
         $persentaseStaf = $totalLaporan > 0 ? round(($laporanStaf / $totalLaporan) * 100) : 0;
     @endphp
 
-    <main class="w-full pt-24 min-h-[calc(100vh-100px)]">
-        <div class="mx-auto px-10 pt-1 pb-4">
-            <div class="flex flex-col w-full pb-16">
+    <main class="w-full pt-4 lg:pt-20 pb-28 lg:pb-16 min-h-[calc(100vh-100px)]">
+        <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 pt-1 pb-4">
+            <div class="flex flex-col w-full">
 
                 {{-- Header Halaman --}}
                 <section class="flex flex-col gap-6 mb-8">
@@ -81,12 +81,11 @@
                                 <select name="status"
                                     class="px-4 py-3 rounded-full bg-surface-container-low text-on-surface-variant text-sm outline-none focus:ring-2 focus:ring-secondary/30">
                                     <option value="">Semua Status</option>
-                                    <option value="Baru" @selected(request('status') === 'Baru')>
-                                        Belum Ditinjau
-                                    </option>
-                                    <option value="Ditandai" @selected(request('status') === 'Ditandai')>
-                                        Sudah Ditinjau
-                                    </option>
+                                    @foreach ($statuses as $statusOption)
+                                        <option value="{{ $statusOption }}" @selected($statusFilter === $statusOption)>
+                                            {{ $statusOption }}
+                                        </option>
+                                    @endforeach
                                 </select>
 
                             </div>
@@ -163,29 +162,29 @@
                         {{-- Kartu Laporan --}}
                         @forelse ($laporans as $laporan)
                             @php
-                                $isBaru = $laporan->status === 'Baru';
+                                $statusNormalized = $laporan->normalized_status;
+                                $isBaru = $statusNormalized === \App\Models\LaporanKerusakan::STATUS_BARU;
                                 $barang = $laporan->barang;
                                 $waktu = $laporan->waktu_lapor;
                             @endphp
 
                             <article
-                                class="relative bg-surface-container-lowest p-6 sm:p-7 rounded-3xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col gap-5">
+                                class="relative bg-surface-container-lowest p-4 sm:p-6 lg:p-7 rounded-3xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col gap-5">
 
                                 {{-- Nomor dan Status --}}
                                 <div class="flex flex-wrap items-center justify-between gap-3">
 
-                                    <div class="flex items-center gap-3">
+                                    <div class="flex flex-wrap items-center gap-2.5">
 
-                                        <span class="w-3 h-3 rounded-full {{ $isBaru ? 'bg-error' : 'bg-outline' }}"></span>
+                                        <span class="w-3 h-3 rounded-full {{ $isBaru ? 'bg-error' : 'bg-secondary' }}"></span>
 
                                         <span class="font-mono text-sm font-bold text-on-surface tracking-tight">
                                             REP-{{ $waktu?->format('Y') ?? now()->format('Y') }}-{{ str_pad($laporan->id, 3, '0', STR_PAD_LEFT) }}
                                         </span>
 
                                         <span
-                                            class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide
-    {{ $isBaru ? 'bg-error-container text-on-error-container' : 'bg-surface-container text-on-surface-variant' }}">
-                                            {{ $isBaru ? 'Belum Ditinjau' : 'Sudah Ditinjau' }}
+                                            class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide {{ $laporan->statusBadgeClass() }}">
+                                            {{ $statusNormalized }}
                                         </span>
 
                                     </div>
@@ -284,13 +283,19 @@
                                         </span>
                                     </div>
 
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
+
+                                        <a href="{{ route('admin.laporan-kerusakan.show', $laporan) }}"
+                                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-secondary hover:brightness-105 text-on-secondary text-xs font-bold transition-all">
+                                            <span>Detail & Tindak Lanjut</span>
+                                            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                        </a>
 
                                         @if ($barang)
-                                            <a href="{{ route('admin.katalog') }}"
-                                                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant text-xs font-bold transition-all">
-                                                <span class="material-symbols-outlined text-[18px]">devices</span>
-                                                Katalog Barang
+                                            <a href="{{ route('admin.barang.edit', $barang) }}"
+                                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant text-xs font-bold transition-all">
+                                                <span class="material-symbols-outlined text-[16px]">devices</span>
+                                                Edit Barang
                                             </a>
                                         @endif
 

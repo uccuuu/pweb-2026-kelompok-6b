@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\LaporanKerusakanController;
 use App\Http\Controllers\Admin\LaporanPenemuanController;
+use App\Http\Controllers\Admin\NotifikasiController as AdminNotifikasiController;
 use App\Http\Controllers\Admin\QrCodeController;
 use App\Http\Controllers\Admin\StafController;
 use App\Http\Controllers\Admin\UnitKerjaController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Publik\InformasiBarangPublikController;
 use App\Http\Controllers\Staf\BarangController as StafBarangController;
 use App\Http\Controllers\Staf\DashboardController as StafDashboardController;
+use App\Http\Controllers\Staf\LaporanKerusakanController as StafLaporanKerusakanController;
 use App\Http\Controllers\Staf\LaporanPenemuanController as StafLaporanPenemuanController;
 use App\Http\Controllers\Staf\NotifikasiController as StafNotifikasiController;
 use App\Http\Controllers\Staf\ScanQrController;
@@ -152,10 +154,26 @@ Route::put('/profil', [AuthController::class, 'updateProfile'])
     // Laporan Penemuan Barang
     Route::get('/laporan-penemuan', [LaporanPenemuanController::class, 'index'])
         ->name('admin.laporan-penemuan');
+    Route::get('/laporan-penemuan/{laporanPenemuan}', [LaporanPenemuanController::class, 'show'])
+        ->name('admin.laporan-penemuan.show');
+    Route::patch('/laporan-penemuan/{laporanPenemuan}/status', [LaporanPenemuanController::class, 'updateStatus'])
+        ->name('admin.laporan-penemuan.status');
 
     // Laporan Kerusakan Inventaris
     Route::get('/laporan-kerusakan', [LaporanKerusakanController::class, 'index'])
         ->name('admin.laporan-kerusakan');
+    Route::get('/laporan-kerusakan/{laporanKerusakan}', [LaporanKerusakanController::class, 'show'])
+        ->name('admin.laporan-kerusakan.show');
+    Route::patch('/laporan-kerusakan/{laporanKerusakan}/status', [LaporanKerusakanController::class, 'updateStatus'])
+        ->name('admin.laporan-kerusakan.status');
+
+    // Notifikasi Admin
+    Route::get('/notifikasi', [AdminNotifikasiController::class, 'index'])
+        ->name('admin.notifikasi.index');
+    Route::post('/notifikasi/baca-semua', [AdminNotifikasiController::class, 'markAllAsRead'])
+        ->name('admin.notifikasi.read-all');
+    Route::post('/notifikasi/{notification}/baca', [AdminNotifikasiController::class, 'markAsRead'])
+        ->name('admin.notifikasi.read');
 });
 
 // Halaman Staf
@@ -192,6 +210,18 @@ Route::prefix('staf')->middleware(['auth', 'role:staf'])->group(function () {
     // Riwayat Laporan Penemuan Barang Tanggung Jawab / Unit Kerja Staf
     Route::get('/laporan-penemuan', [StafLaporanPenemuanController::class, 'index'])
         ->name('staf.laporan-penemuan');
+    Route::get('/laporan-penemuan/{laporanPenemuan}', [StafLaporanPenemuanController::class, 'show'])
+        ->name('staf.laporan-penemuan.show');
+    Route::patch('/laporan-penemuan/{laporanPenemuan}/status', [StafLaporanPenemuanController::class, 'updateStatus'])
+        ->name('staf.laporan-penemuan.status');
+
+    // Riwayat Laporan Kerusakan Barang Tanggung Jawab / Unit Kerja Staf
+    Route::get('/laporan-kerusakan', [StafLaporanKerusakanController::class, 'index'])
+        ->name('staf.laporan-kerusakan');
+    Route::get('/laporan-kerusakan/{laporanKerusakan}', [StafLaporanKerusakanController::class, 'show'])
+        ->name('staf.laporan-kerusakan.show');
+    Route::patch('/laporan-kerusakan/{laporanKerusakan}/status', [StafLaporanKerusakanController::class, 'updateStatus'])
+        ->name('staf.laporan-kerusakan.status');
 
     // Notifikasi Staf
     Route::get('/notifikasi', [StafNotifikasiController::class, 'index'])

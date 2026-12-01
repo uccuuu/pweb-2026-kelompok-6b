@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Barang;
 use App\Models\Kategori;
+use App\Models\LaporanKerusakan;
+use App\Models\LaporanPenemuan;
 use App\Models\UnitKerja;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -58,8 +60,9 @@ class DatabaseSeeder extends Seeder
             ['INV-006', 'Proyektor Epson', 'Elektronik', $sari, 'Unit Akademik', 'Baik', 'Bersama', 'Ruang Rapat'],
         ];
 
+        $createdBarangs = [];
         foreach ($barangs as [$kode, $nama, $kat, $pic, $unit, $kondisi, $jenis, $lokasi]) {
-            Barang::firstOrCreate(['kode_inventaris' => $kode], [
+            $createdBarangs[$kode] = Barang::firstOrCreate(['kode_inventaris' => $kode], [
                 'nama' => $nama,
                 'kategori_id' => $kategori[$kat]->id,
                 'user_id' => $pic->id,
@@ -68,6 +71,46 @@ class DatabaseSeeder extends Seeder
                 'jenis_penggunaan' => $jenis,
                 'lokasi_penempatan' => $lokasi,
                 'qr_token' => Str::random(40),
+            ]);
+        }
+
+        // Contoh laporan penemuan (idempotent)
+        $penemuan = LaporanPenemuan::firstOrCreate([
+            'barang_id' => $createdBarangs['INV-001']->id,
+            'nama_penemu' => 'Raka Pratama',
+            'lokasi_penemuan' => 'Ruang Rapat Lantai 2',
+        ], [
+            'keterangan' => 'Tertinggal di meja rapat setelah kegiatan selesai, diamankan sementara di resepsionis.',
+            'status' => LaporanPenemuan::STATUS_MENUNGGU_VERIFIKASI,
+            'waktu_lapor' => now()->subHours(3),
+        ]);
+
+        if ($penemuan->statusHistories()->count() === 0) {
+            $penemuan->statusHistories()->create([
+                'status_sebelum' => null,
+                'status_sesudah' => $penemuan->status,
+                'catatan' => 'Laporan penemuan dikirim melalui QR publik.',
+                'user_id' => null,
+            ]);
+        }
+
+        // Contoh laporan kerusakan (idempotent)
+        $kerusakan = LaporanKerusakan::firstOrCreate([
+            'barang_id' => $createdBarangs['INV-005']->id,
+            'nama_pelapor' => 'Pelapor Publik',
+            'deskripsi' => 'Printer tidak dapat menarik kertas dan lampu indikator berkedip merah.',
+        ], [
+            'user_id' => null,
+            'status' => LaporanKerusakan::STATUS_BARU,
+            'waktu_lapor' => now()->subHours(2),
+        ]);
+
+        if ($kerusakan->statusHistories()->count() === 0) {
+            $kerusakan->statusHistories()->create([
+                'status_sebelum' => null,
+                'status_sesudah' => $kerusakan->status,
+                'catatan' => 'Laporan kerusakan dikirim melalui QR publik.',
+                'user_id' => null,
             ]);
         }
     }

@@ -15,7 +15,7 @@
     data-kode="{{ strtolower($barang['kode']) }}"
     data-kategori="{{ strtolower($barang['kategori']) }}"
     data-kondisi="{{ strtolower($barang['kondisi']) }}"
-    class="group flex flex-col justify-between rounded-[28px] bg-white p-5 shadow-[0_4px_24px_-4px_rgba(23,34,34,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_-6px_rgba(0,106,104,0.12)]"
+    class="group min-w-0 flex flex-col justify-between rounded-[28px] bg-white p-5 shadow-[0_4px_24px_-4px_rgba(23,34,34,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_-6px_rgba(0,106,104,0.12)]"
 >
     <div>
         {{-- Informasi PIC --}}

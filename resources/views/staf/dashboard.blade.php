@@ -4,7 +4,7 @@
 
 @section('content')
 <main class="w-full pt-10 min-h-[calc(100vh-100px)]">
-    <div class="mx-auto max-w-7xl px-6 py-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-4 sm:py-6 pb-24 lg:pb-12">
 
         {{-- Header --}}
         <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">

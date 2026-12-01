@@ -3,9 +3,9 @@
 @section('title', 'Dashboard Inventaris - Inventra')
 
 @section('content')
-    <main class="w-full pt-24 min-h-[calc(100vh-100px)]">
-        <div class="mx-auto px-10 pt-1 pb-4">
-            <div class="flex flex-col w-full pb-16">
+    <main class="w-full pt-4 lg:pt-20 pb-24 lg:pb-12 min-h-[calc(100vh-100px)]">
+        <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 pt-1 pb-4">
+            <div class="flex flex-col w-full pb-8">
 
                 <!-- Top Command & Action Bar -->
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">

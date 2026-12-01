@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Staf;
 
 use App\Http\Controllers\Controller;
 use App\Models\Barang;
+use App\Models\LaporanKerusakan;
 use App\Models\LaporanPenemuan;
 use Illuminate\View\View;
 
@@ -30,23 +31,13 @@ class DashboardController extends Controller
             : 0;
 
         $laporanQuery = LaporanPenemuan::with(['barang.unitKerja'])
-            ->whereHas('barang', function ($barangQuery) use ($user) {
-                $barangQuery->where(function ($scopeQuery) use ($user) {
-                    $scopeQuery->where(function ($individuQuery) use ($user) {
-                        $individuQuery->where('jenis_penggunaan', Barang::JENIS_INDIVIDU)
-                            ->where('user_id', $user->id);
-                    });
-
-                    if ($user->unit_kerja_id !== null) {
-                        $scopeQuery->orWhere(function ($bersamaQuery) use ($user) {
-                            $bersamaQuery->where('jenis_penggunaan', Barang::JENIS_BERSAMA)
-                                ->where('unit_kerja_id', $user->unit_kerja_id);
-                        });
-                    }
-                });
-            });
+            ->visibleToStaf($user);
 
         $jumlahLaporanPenemuan = (clone $laporanQuery)->count();
+
+        $jumlahLaporanKerusakan = LaporanKerusakan::query()
+            ->visibleToStaf($user)
+            ->count();
 
         $laporanTerbaru = $laporanQuery
             ->orderByDesc('waktu_lapor')
@@ -61,6 +52,7 @@ class DashboardController extends Controller
             'jumlahBarangIndividu',
             'jumlahBarangBersama',
             'jumlahLaporanPenemuan',
+            'jumlahLaporanKerusakan',
             'unreadNotifications',
             'laporanTerbaru'
         ));

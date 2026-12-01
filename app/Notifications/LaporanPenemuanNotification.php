@@ -31,6 +31,7 @@ class LaporanPenemuanNotification extends Notification
     public function toArray(object $notifiable): array
     {
         return [
+            'jenis_laporan' => 'penemuan',
             'laporan_id' => $this->laporan->id,
             'barang_id' => $this->barang->id,
             'kode_inventaris' => $this->barang->kode_inventaris,

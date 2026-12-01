@@ -50,7 +50,7 @@
 
 <form action="{{ route('admin.barang.destroy', $barang['id']) }}"
     method="POST"
-    onsubmit="return confirm('Yakin ingin menghapus barang {{ $namaBarang }}? Data yang dihapus tidak dapat dikembalikan.')">
+    onsubmit="return confirm({{ \Illuminate\Support\Js::from('Yakin ingin menghapus barang "' . $namaBarang . '"? Data yang dihapus tidak dapat dikembalikan.') }})">
     @csrf
     @method('DELETE')
 

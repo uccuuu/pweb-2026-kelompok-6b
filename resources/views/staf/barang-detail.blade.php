@@ -4,7 +4,7 @@
 
 @section('content')
 <main class="min-h-screen w-full bg-gradient-to-br from-[#C9D8DE] via-[#EFF1D7] to-[#D7E5E1] pt-20 text-[#151C27]">
-    <div class="mx-auto max-w-7xl px-6 py-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-4 sm:py-6 pb-24 lg:pb-12">
 
         <div class="mb-6">
             <a
