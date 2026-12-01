@@ -25,4 +25,8 @@ if [ "${RUN_DEMO_SEEDER:-false}" = "true" ]; then
     php artisan db:seed --class=DemoDataSeeder --force --no-interaction
 fi
 
+a2dismod mpm_event mpm_worker >/dev/null 2>&1 || true
+rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
+a2enmod mpm_prefork >/dev/null 2>&1 || true
+
 exec apache2-foreground
