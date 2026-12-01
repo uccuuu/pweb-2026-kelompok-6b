@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id" class="h-full">
 <head>
@@ -65,14 +64,17 @@
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
 
+        #discovery-modal,
         #damage-modal {
             transition: opacity 180ms ease;
         }
 
+        #discovery-modal.hidden,
         #damage-modal.hidden {
             display: none;
         }
 
+        #discovery-modal .modal-card,
         #damage-modal .modal-card {
             animation: modal-enter 220ms ease-out;
         }
@@ -92,22 +94,6 @@
 </head>
 
 @php
-    $nomorWhatsapp = $barang->pic?->nomor_whatsapp
-        ? preg_replace('/\D+/', '', $barang->pic->nomor_whatsapp)
-        : '';
-
-    if (str_starts_with($nomorWhatsapp, '0')) {
-        $nomorWhatsapp = '62' . substr($nomorWhatsapp, 1);
-    } elseif ($nomorWhatsapp !== '' && !str_starts_with($nomorWhatsapp, '62')) {
-        $nomorWhatsapp = '62' . $nomorWhatsapp;
-    }
-
-    $pesanWhatsapp = 'Halo, saya menemukan barang '
-        . $barang->nama
-        . ' dengan kode inventaris '
-        . $barang->kode_inventaris
-        . ' melalui QR Code Inventra. Mohon informasi untuk koordinasi penyerahan barang. Terima kasih.';
-
     $fotoBarang = $barang->foto
         ? \Illuminate\Support\Facades\Storage::url($barang->foto)
         : null;
@@ -118,6 +104,7 @@
 
     $kondisiBarang = $barang->kondisi ?? 'Belum diketahui';
     $kondisiBaik = strtolower($kondisiBarang) === 'baik';
+    $unitKerjaNama = $barang->unitKerja?->nama ?? $barang->pic?->unitKerja?->nama;
 @endphp
 
 <body class="min-h-full text-on-surface bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#EFF1D7] via-[#D7E5E1] to-[#C9D8DE] bg-fixed selection:bg-secondary-container">
@@ -149,18 +136,18 @@
 
                 <a
                     href="#aksi-laporan"
+                    id="header-discovery-link"
+                    class="text-sm font-semibold text-[#474835] hover:text-secondary transition-colors no-underline"
+                >
+                    Lapor Penemuan
+                </a>
+
+                <a
+                    href="#aksi-laporan"
                     id="header-report-link"
                     class="text-sm font-semibold text-[#474835] hover:text-secondary transition-colors no-underline"
                 >
                     Lapor Kerusakan
-                </a>
-
-                <a
-                    href="#bantuan-it"
-                    id="nav-help-link"
-                    class="text-sm font-semibold text-[#474835] hover:text-secondary transition-colors no-underline"
-                >
-                    Bantuan IT
                 </a>
             </nav>
         </div>
@@ -227,18 +214,18 @@
                             {{ $barang->nama }}
                         </h1>
 
-                        @if ($barang->lokasi_penempatan || $barang->unitKerja)
+                        @if ($barang->lokasi_penempatan || $unitKerjaNama)
                             <p class="text-sm text-[#474835] mt-1">
                                 @if ($barang->lokasi_penempatan)
                                     {{ $barang->lokasi_penempatan }}
                                 @endif
 
-                                @if ($barang->lokasi_penempatan && $barang->unitKerja)
+                                @if ($barang->lokasi_penempatan && $unitKerjaNama)
                                     •
                                 @endif
 
-                                @if ($barang->unitKerja)
-                                    {{ $barang->unitKerja->nama }}
+                                @if ($unitKerjaNama)
+                                    {{ $unitKerjaNama }}
                                 @endif
                             </p>
                         @endif
@@ -289,7 +276,7 @@
                     <!-- Public Context Callout -->
                     <div class="bg-tertiary-container/40 p-4 rounded-2xl flex items-start gap-3">
                         <span class="material-symbols-outlined text-secondary text-[22px] shrink-0 mt-0.5">
-                            support_agent
+                            find_in_page
                         </span>
 
                         <div class="flex flex-col gap-1">
@@ -298,12 +285,12 @@
                             </span>
 
                             <p class="text-xs leading-relaxed text-[#474835] m-0">
-                                Hubungi penanggung jawab resminya melalui WhatsApp untuk koordinasi pengambilan barang secara aman.
+                                Kirimkan laporan penemuan melalui formulir resmi Inventra tanpa perlu login. Laporan akan tercatat dan diteruskan kepada penanggung jawab barang serta unit kerja terkait.
                             </p>
                         </div>
                     </div>
 
-                    <!-- PIC Identity Panel -->
+                    <!-- PIC Identity Panel (Tanpa Data Kontak Privat) -->
                     <section class="bg-surface-container-low rounded-2xl p-4 sm:p-6 flex flex-col gap-4">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[10px] tracking-wider text-tertiary uppercase font-extrabold">
@@ -311,8 +298,8 @@
                             </span>
 
                             <span class="inline-flex items-center gap-1 text-secondary text-[10px] font-bold">
-                                <span class="material-symbols-outlined text-sm">lock</span>
-                                Data Publik Sah
+                                <span class="material-symbols-outlined text-sm">shield_lock</span>
+                                Identitas Publik Terlindungi
                             </span>
                         </div>
 
@@ -349,38 +336,25 @@
                                         {{ $barang->pic?->jabatan ?? 'Penanggung jawab barang' }}
                                     </span>
 
-                                    @if ($barang->unitKerja)
+                                    @if ($unitKerjaNama)
                                         <span class="text-xs text-tertiary mt-0.5">
-                                            {{ $barang->unitKerja->nama }}
+                                            {{ $unitKerjaNama }}
                                         </span>
                                     @endif
                                 </div>
                             </div>
 
-                            @if ($nomorWhatsapp)
-                                <div class="w-full sm:w-auto flex items-center justify-between gap-3 bg-surface-container px-3.5 py-2.5 rounded-xl">
-                                    <div class="flex items-center gap-2">
-                                        <span class="material-symbols-outlined text-secondary text-xl">chat</span>
-                                        <div class="flex flex-col">
-                                            <span class="text-[10px] font-bold text-tertiary">
-                                                Kontak WhatsApp PIC
-                                            </span>
-                                            <span class="text-xs font-bold text-on-surface tracking-wide mt-0.5">
-                                                {{ $barang->pic->nomor_whatsapp }}
-                                            </span>
-                                        </div>
+                            @if ($unitKerjaNama)
+                                <div class="w-full sm:w-auto flex items-center gap-2 bg-surface-container px-3.5 py-2.5 rounded-xl">
+                                    <span class="material-symbols-outlined text-secondary text-xl">business</span>
+                                    <div class="flex flex-col">
+                                        <span class="text-[10px] font-bold text-tertiary">
+                                            Unit Kerja
+                                        </span>
+                                        <span class="text-xs font-bold text-on-surface mt-0.5">
+                                            {{ $unitKerjaNama }}
+                                        </span>
                                     </div>
-
-                                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-secondary-container text-[#00201f]">
-                                        <span class="material-symbols-outlined text-sm">done</span>
-                                    </span>
-                                </div>
-                            @else
-                                <div class="w-full sm:w-auto flex items-center gap-2 bg-surface-container px-3.5 py-3 rounded-xl">
-                                    <span class="material-symbols-outlined text-tertiary">info</span>
-                                    <span class="text-xs text-tertiary">
-                                        Kontak WhatsApp belum tersedia
-                                    </span>
                                 </div>
                             @endif
                         </div>
@@ -388,39 +362,30 @@
                         <div class="flex items-start gap-2 text-tertiary">
                             <span class="material-symbols-outlined text-base shrink-0">info</span>
                             <p class="text-xs leading-relaxed m-0">
-                                Informasi kontak yang ditampilkan merupakan data kerja PIC yang disediakan untuk penanganan aset dan koordinasi barang tertinggal.
+                                Demi privasi, nomor telepon dan kontak pribadi staf tidak ditampilkan pada halaman publik. Gunakan tombol Laporan Penemuan di bawah untuk memberitahu penanggung jawab.
                             </p>
                         </div>
                     </section>
 
                     <!-- Action Buttons -->
                     <div id="aksi-laporan" class="flex flex-col gap-2 pt-1 scroll-mt-28">
-                        @if ($nomorWhatsapp)
-                            <a
-                                href="https://wa.me/{{ $nomorWhatsapp }}?text={{ urlencode($pesanWhatsapp) }}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="w-full bg-[#e7f653] text-[#1a1d00] py-4 px-6 rounded-full flex items-center justify-center gap-3 text-sm font-bold shadow-sm hover:brightness-95 active:scale-[0.99] transition-all no-underline"
-                            >
-                                <span class="material-symbols-outlined text-2xl">chat</span>
-                                <span>Hubungi via WhatsApp</span>
-                                <span class="material-symbols-outlined text-lg">arrow_outward</span>
-                            </a>
+                        <button
+                            type="button"
+                            id="btn-report-discovery"
+                            class="w-full bg-[#e7f653] text-[#1a1d00] py-4 px-6 rounded-full flex items-center justify-center gap-3 text-sm font-extrabold shadow-sm hover:brightness-95 active:scale-[0.99] transition-all cursor-pointer"
+                        >
+                            <span class="material-symbols-outlined text-2xl">assignment_turned_in</span>
+                            <span>Laporkan Penemuan Barang</span>
+                        </button>
 
-                            <p class="text-xs text-tertiary text-center px-4 m-0">
-                                Tombol ini akan membuka WhatsApp dengan draf pesan otomatis untuk koordinasi penyerahan barang.
-                            </p>
-                        @else
-                            <div class="w-full bg-surface-container-low text-tertiary py-4 px-6 rounded-full flex items-center justify-center gap-2 text-sm font-semibold">
-                                <span class="material-symbols-outlined">chat</span>
-                                Kontak WhatsApp belum tersedia
-                            </div>
-                        @endif
+                        <p class="text-xs text-tertiary text-center px-4 m-0">
+                            Isi nama Anda, lokasi penemuan, dan keterangan agar staf penanggung jawab menerima notifikasi.
+                        </p>
 
                         <button
                             type="button"
                             id="btn-report-damage"
-                            class="w-full bg-surface-container-low text-error hover:bg-red-50 py-3.5 px-6 rounded-full flex items-center justify-center gap-2 mt-2 text-sm font-bold transition-all"
+                            class="w-full bg-surface-container-low text-error hover:bg-red-50 py-3.5 px-6 rounded-full flex items-center justify-center gap-2 mt-2 text-sm font-bold transition-all cursor-pointer"
                         >
                             <span class="material-symbols-outlined text-xl">warning</span>
                             <span>Laporkan Kerusakan Fisik / Gangguan</span>
@@ -459,11 +424,148 @@
             </p>
 
             <div class="text-xs text-secondary inline-flex items-center gap-1 font-bold">
-                <span class="material-symbols-outlined text-sm">support_agent</span>
-                Bantuan Darurat IT
+                <span class="material-symbols-outlined text-sm">verified_user</span>
+                Pelaporan Publik Terverifikasi
             </div>
         </div>
     </footer>
+
+    <!-- Discovery Report Modal -->
+    <div
+        id="discovery-modal"
+        class="hidden fixed inset-0 z-[60] items-center justify-center p-4 sm:p-6 overflow-y-auto backdrop-blur-md bg-[#151c27]/40"
+        aria-hidden="true"
+    >
+        <div class="absolute inset-0" id="discovery-modal-backdrop"></div>
+
+        <section
+            class="modal-card relative z-10 w-full max-w-xl bg-white rounded-[28px] shadow-2xl overflow-hidden my-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="discovery-modal-title"
+        >
+            <div class="p-5 sm:p-7">
+                <!-- Modal Header -->
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex flex-col gap-2">
+                        <span class="inline-flex items-center gap-1.5 w-fit px-3 py-1 rounded-full bg-secondary-container/40 text-secondary text-[10px] font-bold uppercase tracking-wider">
+                            <span class="material-symbols-outlined text-sm">public</span>
+                            Laporan Penemuan Publik
+                        </span>
+
+                        <h2 id="discovery-modal-title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-on-surface">
+                            Laporkan Penemuan Barang
+                        </h2>
+
+                        <p class="text-xs sm:text-sm leading-relaxed text-tertiary">
+                            Sampaikan lokasi dan keterangan penemuan barang ini agar penanggung jawab dapat segera menindaklanjuti.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="close-discovery-modal"
+                        class="shrink-0 w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container-high flex items-center justify-center text-tertiary transition-colors"
+                        aria-label="Tutup modal laporan penemuan"
+                    >
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+
+                <!-- Modal Form -->
+                <form
+                    id="discovery-report-form"
+                    action="{{ route('publik.barang.laporan-penemuan', $barang->qr_token) }}"
+                    method="POST"
+                    class="mt-6 flex flex-col gap-4"
+                >
+                    @csrf
+                    <input type="hidden" name="form_type" value="penemuan">
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="nama_penemu" class="text-sm font-bold text-on-surface">
+                            Nama Penemu <span class="text-error">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="nama_penemu"
+                            id="nama_penemu"
+                            required
+                            maxlength="150"
+                            value="{{ old('nama_penemu') }}"
+                            placeholder="Contoh: Budi Santoso"
+                            class="w-full px-4 py-3 rounded-2xl bg-[#f8fafc] border border-[#dce3e8] text-sm text-on-surface outline-none placeholder:text-[#929ba5] focus:border-secondary focus:ring-2 focus:ring-secondary/10 transition-all"
+                        >
+                        @error('nama_penemu')
+                            <p class="text-xs text-error m-0">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="lokasi_penemuan" class="text-sm font-bold text-on-surface">
+                            Lokasi Penemuan <span class="text-error">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="lokasi_penemuan"
+                            id="lokasi_penemuan"
+                            required
+                            maxlength="255"
+                            value="{{ old('lokasi_penemuan') }}"
+                            placeholder="Contoh: Ruang Rapat Lantai 2 dekat resepsionis"
+                            class="w-full px-4 py-3 rounded-2xl bg-[#f8fafc] border border-[#dce3e8] text-sm text-on-surface outline-none placeholder:text-[#929ba5] focus:border-secondary focus:ring-2 focus:ring-secondary/10 transition-all"
+                        >
+                        @error('lokasi_penemuan')
+                            <p class="text-xs text-error m-0">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="keterangan" class="text-sm font-bold text-on-surface">
+                            Keterangan Tambahan
+                        </label>
+                        <textarea
+                            name="keterangan"
+                            id="keterangan"
+                            rows="4"
+                            maxlength="2000"
+                            placeholder="Tambahkan catatan kondisi barang atau titik penitipan sementara (opsional)..."
+                            class="w-full min-h-[110px] p-4 rounded-2xl bg-[#f8fafc] border border-[#dce3e8] text-sm text-on-surface outline-none resize-y placeholder:text-[#929ba5] focus:border-secondary focus:ring-2 focus:ring-secondary/10 transition-all"
+                        >{{ old('keterangan') }}</textarea>
+                        @error('keterangan')
+                            <p class="text-xs text-error m-0">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="flex items-start gap-2 p-3 rounded-xl bg-surface-container-low">
+                        <span class="material-symbols-outlined text-secondary text-lg shrink-0">info</span>
+                        <p class="text-[11px] leading-relaxed text-tertiary m-0">
+                            Laporan penemuan disimpan tanpa perlu login dan langsung mengirimkan notifikasi kepada penanggung jawab barang.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-1">
+                        <button
+                            type="button"
+                            id="cancel-discovery-modal"
+                            class="w-full sm:w-auto px-6 py-3 rounded-full text-sm font-bold text-tertiary hover:bg-surface-container-low transition-colors"
+                        >
+                            Batal
+                        </button>
+
+                        <button
+                            type="submit"
+                            id="submit-discovery-report"
+                            class="w-full sm:w-auto px-6 py-3 rounded-full bg-[#e7f653] text-[#1a1d00] text-sm font-extrabold flex items-center justify-center gap-2 hover:brightness-95 active:scale-[0.98] transition-all cursor-pointer"
+                        >
+                            <span class="material-symbols-outlined text-lg">send</span>
+                            Kirim Laporan Penemuan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
 
     <!-- Damage Report Modal -->
     <div
@@ -540,8 +642,8 @@
 
                         <p class="text-[11px] text-tertiary truncate mt-0.5">
                             {{ $barang->lokasi_penempatan ?: 'Lokasi belum ditentukan' }}
-                            @if ($barang->unitKerja)
-                                • {{ $barang->unitKerja->nama }}
+                            @if ($unitKerjaNama)
+                                • {{ $unitKerjaNama }}
                             @endif
                         </p>
                     </div>
@@ -555,6 +657,7 @@
                     class="mt-6 flex flex-col gap-4"
                 >
                     @csrf
+                    <input type="hidden" name="form_type" value="kerusakan">
 
                     <div class="flex flex-col gap-2">
                         <div class="flex items-center justify-between gap-3">
@@ -577,6 +680,10 @@
                             placeholder="Ceritakan kerusakan yang Anda temukan, misalnya layar retak, perangkat tidak menyala, atau bagian tertentu yang rusak..."
                             class="w-full min-h-[140px] p-4 rounded-2xl bg-[#f8fafc] border border-[#dce3e8] text-sm text-on-surface outline-none resize-y placeholder:text-[#929ba5] focus:border-secondary focus:ring-2 focus:ring-secondary/10 transition-all"
                         >{{ old('deskripsi') }}</textarea>
+
+                        @error('deskripsi')
+                            <p class="text-xs text-error m-0">{{ $message }}</p>
+                        @enderror
 
                         <div class="flex items-center justify-between gap-3">
                             <p class="text-[11px] text-tertiary m-0">
@@ -608,7 +715,7 @@
                         <button
                             type="submit"
                             id="submit-damage-report"
-                            class="w-full sm:w-auto px-6 py-3 rounded-full bg-[#e7f653] text-[#1a1d00] text-sm font-extrabold flex items-center justify-center gap-2 hover:brightness-95 active:scale-[0.98] transition-all"
+                            class="w-full sm:w-auto px-6 py-3 rounded-full bg-[#e7f653] text-[#1a1d00] text-sm font-extrabold flex items-center justify-center gap-2 hover:brightness-95 active:scale-[0.98] transition-all cursor-pointer"
                         >
                             <span class="material-symbols-outlined text-lg">send</span>
                             Kirim Laporan
@@ -633,10 +740,17 @@
 
     <script>
         (function () {
+            const discoveryBtn = document.getElementById('btn-report-discovery');
+            const headerDiscoveryLink = document.getElementById('header-discovery-link');
+            const discoveryModal = document.getElementById('discovery-modal');
+            const discoveryModalBackdrop = document.getElementById('discovery-modal-backdrop');
+            const closeDiscoveryBtn = document.getElementById('close-discovery-modal');
+            const cancelDiscoveryBtn = document.getElementById('cancel-discovery-modal');
+            const namaPenemuInput = document.getElementById('nama_penemu');
+
             const reportBtn = document.getElementById('btn-report-damage');
             const headerReportLink = document.getElementById('header-report-link');
             const scanLink = document.getElementById('nav-scan-link');
-            const helpNavLink = document.getElementById('nav-help-link');
 
             const modal = document.getElementById('damage-modal');
             const modalBackdrop = document.getElementById('damage-modal-backdrop');
@@ -650,7 +764,7 @@
             const inactiveClass = ['text-[#474835]', 'font-semibold'];
 
             function setActiveNav(activeLink) {
-                [scanLink, headerReportLink, helpNavLink].forEach(link => {
+                [scanLink, headerDiscoveryLink, headerReportLink].forEach(link => {
                     if (!link) return;
 
                     link.classList.remove(...activeClass);
@@ -663,7 +777,30 @@
                 }
             }
 
+            function openDiscoveryModal(activeLink = headerDiscoveryLink) {
+                closeDamageModal();
+                discoveryModal.classList.remove('hidden');
+                discoveryModal.classList.add('flex');
+                discoveryModal.setAttribute('aria-hidden', 'false');
+
+                document.body.classList.add('modal-open');
+                setActiveNav(activeLink);
+
+                window.setTimeout(() => {
+                    if (namaPenemuInput) namaPenemuInput.focus();
+                }, 100);
+            }
+
+            function closeDiscoveryModal() {
+                discoveryModal.classList.add('hidden');
+                discoveryModal.classList.remove('flex');
+                discoveryModal.setAttribute('aria-hidden', 'true');
+
+                document.body.classList.remove('modal-open');
+            }
+
             function openDamageModal(activeLink = headerReportLink) {
+                closeDiscoveryModal();
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
                 modal.setAttribute('aria-hidden', 'false');
@@ -672,7 +809,7 @@
                 setActiveNav(activeLink);
 
                 window.setTimeout(() => {
-                    description.focus();
+                    if (description) description.focus();
                 }, 100);
             }
 
@@ -698,6 +835,31 @@
                 }
             }
 
+            if (discoveryBtn) {
+                discoveryBtn.addEventListener('click', function () {
+                    openDiscoveryModal();
+                });
+            }
+
+            if (headerDiscoveryLink) {
+                headerDiscoveryLink.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    openDiscoveryModal();
+                });
+            }
+
+            if (closeDiscoveryBtn) {
+                closeDiscoveryBtn.addEventListener('click', closeDiscoveryModal);
+            }
+
+            if (cancelDiscoveryBtn) {
+                cancelDiscoveryBtn.addEventListener('click', closeDiscoveryModal);
+            }
+
+            if (discoveryModalBackdrop) {
+                discoveryModalBackdrop.addEventListener('click', closeDiscoveryModal);
+            }
+
             if (reportBtn) {
                 reportBtn.addEventListener('click', function () {
                     openDamageModal();
@@ -709,6 +871,7 @@
                     event.preventDefault();
 
                     closeDamageModal();
+                    closeDiscoveryModal();
                     setActiveNav(headerReportLink);
 
                     document.getElementById('aksi-laporan').scrollIntoView({
@@ -731,8 +894,13 @@
             }
 
             document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
-                    closeDamageModal();
+                if (event.key === 'Escape') {
+                    if (!discoveryModal.classList.contains('hidden')) {
+                        closeDiscoveryModal();
+                    }
+                    if (!modal.classList.contains('hidden')) {
+                        closeDamageModal();
+                    }
                 }
             });
 
@@ -741,24 +909,11 @@
                     event.preventDefault();
 
                     closeDamageModal();
+                    closeDiscoveryModal();
                     setActiveNav(scanLink);
 
                     document.getElementById('informasi-barang').scrollIntoView({
                         behavior: 'smooth'
-                    });
-                });
-            }
-
-            if (helpNavLink) {
-                helpNavLink.addEventListener('click', function (event) {
-                    event.preventDefault();
-
-                    closeDamageModal();
-                    setActiveNav(helpNavLink);
-
-                    document.getElementById('bantuan-it').scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'end'
                     });
                 });
             }
@@ -769,7 +924,11 @@
             }
 
             @if ($errors->any())
-                openDamageModal();
+                @if (old('form_type') === 'kerusakan')
+                    openDamageModal();
+                @else
+                    openDiscoveryModal();
+                @endif
             @endif
         })();
     </script>

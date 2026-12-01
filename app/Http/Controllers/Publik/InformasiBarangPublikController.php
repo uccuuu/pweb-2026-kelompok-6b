@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Publik;
 use App\Http\Controllers\Controller;
 use App\Models\Barang;
 use App\Models\LaporanKerusakan;
+use App\Models\LaporanPenemuan;
+use App\Notifications\LaporanPenemuanNotification;
 use Illuminate\Http\Request;
 
 class InformasiBarangPublikController extends Controller
@@ -23,6 +25,83 @@ class InformasiBarangPublikController extends Controller
             ->firstOrFail();
 
         return view('publik.informasi-barang', compact('barang'));
+    }
+
+    /**
+     * Menyimpan laporan penemuan barang dari halaman publik tanpa login.
+     */
+    public function storeLaporanPenemuan(
+        Request $request,
+        string $qr_token
+    ) {
+        $barang = Barang::with('pic')
+            ->where('qr_token', $qr_token)
+            ->firstOrFail();
+
+        $request->merge([
+            'nama_penemu' => is_string($request->input('nama_penemu'))
+                ? trim($request->input('nama_penemu'))
+                : $request->input('nama_penemu'),
+            'lokasi_penemuan' => is_string($request->input('lokasi_penemuan'))
+                ? trim($request->input('lokasi_penemuan'))
+                : $request->input('lokasi_penemuan'),
+            'keterangan' => is_string($request->input('keterangan'))
+                ? (trim($request->input('keterangan')) === '' ? null : trim($request->input('keterangan')))
+                : $request->input('keterangan'),
+        ]);
+
+        $validated = $request->validate([
+            'nama_penemu' => ['required', 'string', 'max:150'],
+            'lokasi_penemuan' => ['required', 'string', 'max:255'],
+            'keterangan' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'nama_penemu.required' => 'Nama penemu wajib diisi.',
+            'nama_penemu.max' => 'Nama penemu maksimal 150 karakter.',
+            'lokasi_penemuan.required' => 'Lokasi penemuan wajib diisi.',
+            'lokasi_penemuan.max' => 'Lokasi penemuan maksimal 255 karakter.',
+            'keterangan.max' => 'Keterangan tambahan maksimal 2.000 karakter.',
+        ]);
+
+        $laporan = $barang->laporanPenemuans()->create([
+            'nama_penemu' => $validated['nama_penemu'],
+            'lokasi_penemuan' => $validated['lokasi_penemuan'],
+            'keterangan' => $validated['keterangan'] ?? null,
+            'waktu_lapor' => now(),
+        ]);
+
+        if ($barang->pic) {
+            $barang->pic->notify(new LaporanPenemuanNotification($laporan, $barang));
+        }
+
+        return redirect()->route('publik.barang.laporan-penemuan-sukses', [
+            'qr_token' => $barang->qr_token,
+            'laporan_id' => $laporan->id,
+        ]);
+    }
+
+    /**
+     * Menampilkan halaman sukses setelah laporan penemuan berhasil disimpan.
+     */
+    public function showLaporanPenemuanSukses(
+        string $qr_token,
+        int $laporan_id
+    ) {
+        $barang = Barang::with([
+            'kategori',
+            'pic',
+            'unitKerja',
+        ])
+            ->where('qr_token', $qr_token)
+            ->firstOrFail();
+
+        $laporan = LaporanPenemuan::where('barang_id', $barang->id)
+            ->whereKey($laporan_id)
+            ->firstOrFail();
+
+        return view('publik.laporan-penemuan-sukses', compact(
+            'barang',
+            'laporan'
+        ));
     }
 
     /**
@@ -63,7 +142,7 @@ class InformasiBarangPublikController extends Controller
     }
 
     /**
-     * Menampilkan halaman sukses setelah laporan berhasil disimpan.
+     * Menampilkan halaman sukses setelah laporan kerusakan berhasil disimpan.
      */
     public function showLaporanSukses(
         string $qr_token,

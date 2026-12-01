@@ -45,6 +45,20 @@ Route::get('/qr/{qr_token}', [
     'show',
 ])->name('publik.barang.show');
 
+// Pengiriman Laporan Penemuan Publik
+Route::post('/qr/{qr_token}/laporan-penemuan', [
+    InformasiBarangPublikController::class,
+    'storeLaporanPenemuan',
+])
+    ->middleware('throttle:5,1')
+    ->name('publik.barang.laporan-penemuan');
+
+// Halaman Sukses Laporan Penemuan
+Route::get('/qr/{qr_token}/laporan-penemuan/{laporan_id}/sukses', [
+    InformasiBarangPublikController::class,
+    'showLaporanPenemuanSukses',
+])->name('publik.barang.laporan-penemuan-sukses');
+
 // Pengiriman Laporan Kerusakan Publik
 Route::post('/qr/{qr_token}/laporan-kerusakan', [
     InformasiBarangPublikController::class,
@@ -116,12 +130,12 @@ Route::put('/profil', [AuthController::class, 'updateProfile'])
         ->name('admin.laporan-kerusakan');
 });
 
-// Detail Barang dari QR Code (Publik)
-Route::get('/staf/barang/{token}', [StafBarangController::class, 'show'])
-    ->name('barang.qr.show');
-
 // Halaman Staf
 Route::prefix('staf')->middleware(['auth', 'role:staf'])->group(function () {
+
+    // Detail Barang dari QR Code (Internal Staf)
+    Route::get('/barang/{token}', [StafBarangController::class, 'show'])
+        ->name('barang.qr.show');
 
     // Barang Saya
     Route::get('/barang-saya', [StafBarangController::class, 'index'])
