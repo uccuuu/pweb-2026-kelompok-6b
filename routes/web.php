@@ -157,6 +157,10 @@ Route::prefix('staf')->middleware(['auth', 'role:staf'])->group(function () {
     Route::get('/barang/{token}', [StafBarangController::class, 'show'])
         ->name('barang.qr.show');
 
+    // Daftar Seluruh Inventaris (Read-Only - UC-11)
+    Route::get('/inventaris', [StafBarangController::class, 'katalog'])
+        ->name('staf.inventaris.index');
+
     // Barang Saya
     Route::get('/barang-saya', [StafBarangController::class, 'index'])
         ->name('staf.barang-saya');

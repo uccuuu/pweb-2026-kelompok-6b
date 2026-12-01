@@ -2,6 +2,7 @@
     'barang',
     'tipe' => 'Individu',
     'showQrButton' => true,
+    'showSelfLabel' => true,
 ])
 
 @php
@@ -26,7 +27,7 @@
 
                 <div class="flex min-w-0 flex-col leading-tight">
                     <span class="truncate text-xs font-bold text-[#151C27]">
-                        {{ $barang['pic'] }}{{ $isIndividu ? ' (Anda)' : '' }}
+                        {{ $barang['pic'] }}{{ ($isIndividu && $showSelfLabel) ? ' (Anda)' : '' }}
                     </span>
                     <span class="truncate text-[10px] text-[#474835]">
                         {{ $barang['jabatan'] }}

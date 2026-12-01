@@ -74,6 +74,27 @@
         </span>
     </a>
 
+    {{-- Daftar Inventaris (Read-Only) --}}
+    <a
+        href="{{ route('staf.inventaris.index') }}"
+        aria-label="Daftar Inventaris"
+        title="Daftar Inventaris"
+        @class([
+            'flex items-center gap-2 px-4 h-12 rounded-full transition-all',
+            'bg-secondary text-on-secondary shadow-md' => request()->routeIs('staf.inventaris.index'),
+            'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->routeIs('staf.inventaris.index'),
+        ])
+        @if(request()->routeIs('staf.inventaris.index')) aria-current="page" @endif
+    >
+        <span class="material-symbols-outlined text-[22px]">
+            list_alt
+        </span>
+
+        <span class="font-label-md text-label-md font-medium">
+            Inventaris
+        </span>
+    </a>
+
     {{-- Laporan Penemuan --}}
     <a
         href="{{ route('staf.laporan-penemuan') }}"
