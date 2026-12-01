@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\LaporanKerusakanController;
 use App\Http\Controllers\Admin\LaporanPenemuanController;
 use App\Http\Controllers\Admin\QrCodeController;
+use App\Http\Controllers\Admin\StafController;
 use App\Http\Controllers\Admin\UnitKerjaController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Publik\InformasiBarangPublikController;
@@ -127,6 +128,12 @@ Route::put('/profil', [AuthController::class, 'updateProfile'])
         ->except(['show'])
         ->parameters(['kategori' => 'kategori'])
         ->names('admin.kategori');
+
+    // Manajemen Akun Staf
+    Route::resource('staf', StafController::class)
+        ->except(['show'])
+        ->parameters(['staf' => 'staf'])
+        ->names('admin.staf');
 
     // Laporan Penemuan Barang
     Route::get('/laporan-penemuan', [LaporanPenemuanController::class, 'index'])
