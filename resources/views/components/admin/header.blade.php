@@ -71,6 +71,21 @@
             <span class="material-symbols-outlined text-[22px]">business</span>
         </a>
 
+        <!-- Laporan Penemuan -->
+        <a
+            href="{{ route('admin.laporan-penemuan') }}"
+            aria-label="Laporan Penemuan"
+            title="Laporan Penemuan"
+            @class([
+                'w-12 h-12 rounded-full flex items-center justify-center transition-all',
+                'bg-secondary text-on-secondary shadow-md' => request()->is('admin/laporan-penemuan*'),
+                'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high' => !request()->is('admin/laporan-penemuan*'),
+            ])
+            @if(request()->is('admin/laporan-penemuan*')) aria-current="page" @endif
+        >
+            <span class="material-symbols-outlined text-[22px]">assignment_turned_in</span>
+        </a>
+
         <!-- Laporan Kerusakan -->
         <a
             href="{{ url('/admin/laporan-kerusakan') }}"

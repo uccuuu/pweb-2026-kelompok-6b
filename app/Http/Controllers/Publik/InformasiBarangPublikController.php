@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Barang;
 use App\Models\LaporanKerusakan;
 use App\Models\LaporanPenemuan;
+use App\Models\User;
 use App\Notifications\LaporanPenemuanNotification;
 use Illuminate\Http\Request;
 
@@ -69,9 +70,24 @@ class InformasiBarangPublikController extends Controller
             'waktu_lapor' => now(),
         ]);
 
+        $recipients = collect();
+
         if ($barang->pic) {
-            $barang->pic->notify(new LaporanPenemuanNotification($laporan, $barang));
+            $recipients->push($barang->pic);
         }
+
+        if ($barang->jenis_penggunaan === Barang::JENIS_BERSAMA && $barang->unit_kerja_id !== null) {
+            $unitStaff = User::query()
+                ->where('role', 'staf')
+                ->where('unit_kerja_id', $barang->unit_kerja_id)
+                ->get();
+
+            $recipients = $recipients->merge($unitStaff);
+        }
+
+        $recipients->unique('id')->each(function (User $recipient) use ($laporan, $barang) {
+            $recipient->notify(new LaporanPenemuanNotification($laporan, $barang));
+        });
 
         return redirect()->route('publik.barang.laporan-penemuan-sukses', [
             'qr_token' => $barang->qr_token,

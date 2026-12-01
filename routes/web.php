@@ -4,11 +4,14 @@
 use App\Http\Controllers\Admin\BarangController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\LaporanKerusakanController;
+use App\Http\Controllers\Admin\LaporanPenemuanController;
 use App\Http\Controllers\Admin\QrCodeController;
 use App\Http\Controllers\Admin\UnitKerjaController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Publik\InformasiBarangPublikController;
 use App\Http\Controllers\Staf\BarangController as StafBarangController;
+use App\Http\Controllers\Staf\LaporanPenemuanController as StafLaporanPenemuanController;
+use App\Http\Controllers\Staf\NotifikasiController as StafNotifikasiController;
 use App\Http\Controllers\Staf\ScanQrController;
 use Illuminate\Support\Facades\Route;
 
@@ -125,6 +128,10 @@ Route::put('/profil', [AuthController::class, 'updateProfile'])
         ->parameters(['kategori' => 'kategori'])
         ->names('admin.kategori');
 
+    // Laporan Penemuan Barang
+    Route::get('/laporan-penemuan', [LaporanPenemuanController::class, 'index'])
+        ->name('admin.laporan-penemuan');
+
     // Laporan Kerusakan Inventaris
     Route::get('/laporan-kerusakan', [LaporanKerusakanController::class, 'index'])
         ->name('admin.laporan-kerusakan');
@@ -152,6 +159,18 @@ Route::prefix('staf')->middleware(['auth', 'role:staf'])->group(function () {
     // Pencarian Barang melalui Hasil Scan QR
     Route::post('/scan-qr', [ScanQrController::class, 'search'])
         ->name('staf.scan-qr.search');
+
+    // Riwayat Laporan Penemuan Barang Tanggung Jawab / Unit Kerja Staf
+    Route::get('/laporan-penemuan', [StafLaporanPenemuanController::class, 'index'])
+        ->name('staf.laporan-penemuan');
+
+    // Notifikasi Staf
+    Route::get('/notifikasi', [StafNotifikasiController::class, 'index'])
+        ->name('staf.notifikasi.index');
+    Route::post('/notifikasi/baca-semua', [StafNotifikasiController::class, 'markAllAsRead'])
+        ->name('staf.notifikasi.read-all');
+    Route::post('/notifikasi/{notification}/baca', [StafNotifikasiController::class, 'markAsRead'])
+        ->name('staf.notifikasi.read');
 
     // Edit Profil Staf
     Route::get('/profil', [AuthController::class, 'editProfile'])
