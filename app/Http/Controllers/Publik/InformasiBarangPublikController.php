@@ -13,6 +13,54 @@ use Illuminate\Http\Request;
 class InformasiBarangPublikController extends Controller
 {
     /**
+     * Menampilkan halaman publik untuk memindai QR Code atau mencari barang
+     * menggunakan kode inventaris/token QR tanpa login.
+     */
+    public function showScanPage()
+    {
+        return view('publik.scan');
+    }
+
+    /**
+     * Mencari barang berdasarkan kode inventaris, token QR, atau URL QR publik
+     * lalu mengarahkan Guest ke halaman informasi barang publik.
+     */
+    public function searchScan(Request $request)
+    {
+        $validated = $request->validate([
+            'kode' => ['required', 'string', 'max:255'],
+        ], [
+            'kode.required' => 'Masukkan kode inventaris atau hasil pindai QR terlebih dahulu.',
+        ]);
+
+        $keyword = trim($validated['kode']);
+        $parsedUrl = parse_url($keyword);
+
+        if (! empty($parsedUrl['path'])) {
+            $segments = array_values(array_filter(
+                explode('/', trim($parsedUrl['path'], '/'))
+            ));
+
+            $keyword = end($segments) ?: $keyword;
+        }
+
+        $barang = Barang::query()
+            ->where('qr_token', $keyword)
+            ->orWhere('kode_inventaris', $keyword)
+            ->first();
+
+        if (! $barang) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'kode' => 'Barang tidak ditemukan. Periksa kembali kode inventaris atau QR Code.',
+                ]);
+        }
+
+        return redirect()->route('publik.barang.show', $barang->qr_token);
+    }
+
+    /**
      * Menampilkan informasi barang berdasarkan token QR.
      */
     public function show(string $qr_token)

@@ -275,7 +275,11 @@ class PhaseOneIntegrationTest extends TestCase
         $adminQr = $this->actingAs($admin)->get(route('admin.barang.qr', $barangIndividuMilikA));
         $adminQr->assertStatus(200);
         $adminQr->assertHeader('Content-Type', 'image/svg+xml');
+        $this->assertStringStartsWith('<?xml', $adminQr->getContent());
         $this->assertStringContainsString('<svg', $adminQr->getContent());
+
+        // Pastikan routes/web.php tidak memiliki leading whitespace sebelum <?php yang dapat merusak output XML/SVG
+        $this->assertStringStartsWith('<?php', file_get_contents(base_path('routes/web.php')));
 
         // Staf tetap dilarang mengakses endpoint QR Admin
         $this->actingAs($stafA)->get(route('admin.barang.qr', $barangIndividuMilikA))->assertStatus(403);
@@ -284,6 +288,7 @@ class PhaseOneIntegrationTest extends TestCase
         $stafQrIndividu = $this->actingAs($stafA)->get(route('staf.barang.qr', $barangIndividuMilikA));
         $stafQrIndividu->assertStatus(200);
         $stafQrIndividu->assertHeader('Content-Type', 'image/svg+xml');
+        $this->assertStringStartsWith('<?xml', $stafQrIndividu->getContent());
         $this->assertStringContainsString('attachment; filename="qr-INV-2026-201.svg"', (string) $stafQrIndividu->headers->get('Content-Disposition'));
 
         // Staf dapat mengunduh QR barang Bersama unit kerjanya

@@ -73,7 +73,37 @@ class PublikQrAndReportingTest extends TestCase
         $response->assertDontSee('081234567899');
         $response->assertDontSee('081299998888');
         $response->assertDontSee('6281234567899');
+        $response->assertDontSee($barang->pic->email);
         $response->assertDontSee('wa.me');
+    }
+
+    public function test_login_page_links_to_public_scan_and_guest_can_lookup_asset_without_login(): void
+    {
+        [$barang] = $this->createBarangWithPic();
+
+        // Halaman login menyediakan pintu masuk jelas ke alur Guest tanpa login
+        $this->get(route('login'))
+            ->assertStatus(200)
+            ->assertSee(route('publik.scan'), false);
+
+        // Guest dapat membuka halaman publik /scan
+        $this->get(route('publik.scan'))
+            ->assertStatus(200)
+            ->assertSee('Pindai QR atau Cari Barang Inventaris');
+
+        // Pencarian dengan kode inventaris mengarah ke halaman QR publik barang
+        $this->post(route('publik.scan.search'), ['kode' => $barang->kode_inventaris])
+            ->assertRedirect(route('publik.barang.show', $barang->qr_token));
+
+        // Pencarian dengan URL QR penuh juga mengarah ke halaman QR publik barang
+        $this->post(route('publik.scan.search'), ['kode' => route('publik.barang.show', $barang->qr_token)])
+            ->assertRedirect(route('publik.barang.show', $barang->qr_token));
+
+        // Kode tidak ditemukan mengembalikan error validasi
+        $this->from(route('publik.scan'))
+            ->post(route('publik.scan.search'), ['kode' => 'INV-TIDAK-ADA'])
+            ->assertRedirect(route('publik.scan'))
+            ->assertSessionHasErrors('kode');
     }
 
     public function test_public_qr_page_returns_404_for_unknown_token(): void
@@ -240,7 +270,13 @@ class PublikQrAndReportingTest extends TestCase
     {
         [$barang] = $this->createBarangWithPic();
 
+        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
+        $this->get(route('admin.katalog'))->assertRedirect(route('login'));
+        $this->get(route('admin.staf.index'))->assertRedirect(route('login'));
         $this->get(route('admin.laporan-kerusakan'))->assertRedirect(route('login'));
+        $this->get(route('staf.dashboard'))->assertRedirect(route('login'));
+        $this->get(route('staf.inventaris.index'))->assertRedirect(route('login'));
+        $this->get(route('staf.scan-qr'))->assertRedirect(route('login'));
         $this->get(route('staf.barang-saya'))->assertRedirect(route('login'));
         $this->get(route('barang.qr.show', $barang->qr_token))->assertRedirect(route('login'));
 

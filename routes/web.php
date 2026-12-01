@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Admin\BarangController;
@@ -44,6 +43,19 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+// Halaman Publik Pindai / Cari Barang QR (Tanpa Login)
+Route::get('/scan', [
+    InformasiBarangPublikController::class,
+    'showScanPage',
+])->name('publik.scan');
+
+Route::post('/scan', [
+    InformasiBarangPublikController::class,
+    'searchScan',
+])
+    ->middleware('throttle:20,1')
+    ->name('publik.scan.search');
 
 // Informasi Barang Publik melalui QR Code
 Route::get('/qr/{qr_token}', [
