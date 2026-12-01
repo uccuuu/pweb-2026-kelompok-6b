@@ -58,9 +58,7 @@ class BarangController extends Controller
                     'lokasi' => $barang->unitKerja?->nama ?? '-',
                     'jenis' => $barang->jenis_penggunaan,
                     'kondisi' => $barang->kondisi,
-                    'foto_barang' => $barang->foto
-                        ? asset('storage/' . $barang->foto)
-                        : null,
+                    'foto_barang' => $barang->foto_url,
                     'foto_pic' => $barang->pic?->foto
                         ? asset('storage/' . $barang->pic->foto)
                         : null,
@@ -285,6 +283,8 @@ class BarangController extends Controller
         if ($request->hasFile('foto')) {
             $fotoBaru = $request->file('foto')->store('barang', 'public');
             $validated['foto'] = $fotoBaru;
+        } else {
+            unset($validated['foto']);
         }
 
         try {
@@ -297,7 +297,7 @@ class BarangController extends Controller
             throw $exception;
         }
 
-        if ($fotoBaru && $fotoLama) {
+        if ($fotoBaru && $fotoLama && ! Barang::isExternalUrl($fotoLama)) {
             Storage::disk('public')->delete($fotoLama);
         }
 
@@ -313,7 +313,7 @@ public function destroy(Barang $barang)
 
     $barang->delete();
 
-    if ($fotoLama) {
+    if ($fotoLama && ! Barang::isExternalUrl($fotoLama)) {
         Storage::disk('public')->delete($fotoLama);
     }
 

@@ -94,9 +94,7 @@
 </head>
 
 @php
-    $fotoBarang = $barang->foto
-        ? \Illuminate\Support\Facades\Storage::url($barang->foto)
-        : null;
+    $fotoBarang = $barang->foto_url;
 
     $fotoPic = $barang->pic?->foto
         ? \Illuminate\Support\Facades\Storage::url($barang->pic->foto)

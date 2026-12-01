@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Barang extends Model
 {
@@ -34,6 +35,34 @@ class Barang extends Model
         return [
             'tanggal_perolehan' => 'date',
         ];
+    }
+
+    /**
+     * Memeriksa apakah path/nilai foto merupakan URL eksternal HTTP/HTTPS.
+     */
+    public static function isExternalUrl(?string $value): bool
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return false;
+        }
+
+        return str_starts_with($value, 'http://') || str_starts_with($value, 'https://');
+    }
+
+    /**
+     * Menghasilkan URL foto barang yang aman baik dari URL eksternal maupun storage lokal.
+     */
+    public function getFotoUrlAttribute(): ?string
+    {
+        if (! is_string($this->foto) || trim($this->foto) === '') {
+            return null;
+        }
+
+        if (self::isExternalUrl($this->foto)) {
+            return $this->foto;
+        }
+
+        return Storage::disk('public')->url($this->foto);
     }
 
     public function kategori(): BelongsTo

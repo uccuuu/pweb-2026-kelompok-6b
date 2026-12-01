@@ -142,9 +142,7 @@ class DashboardController extends Controller
                     'foto_pic' => $barang->pic?->foto
                         ? Storage::disk('public')->url($barang->pic->foto)
                         : null,
-                    'foto_barang' => $barang->foto
-                        ? Storage::disk('public')->url($barang->foto)
-                        : null,
+                    'foto_barang' => $barang->foto_url,
                     'edit_url' => route('admin.barang.edit', $barang),
                 ];
             })

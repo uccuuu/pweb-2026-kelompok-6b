@@ -50,9 +50,7 @@
 </head>
 
 @php
-    $fotoBarang = $barang->foto
-        ? \Illuminate\Support\Facades\Storage::url($barang->foto)
-        : null;
+    $fotoBarang = $barang->foto_url;
 
     $lokasiBarang = $barang->lokasi_penempatan ?: 'Lokasi belum ditentukan';
     $unitKerjaNama = $barang->unitKerja?->nama ?? $barang->pic?->unitKerja?->nama;

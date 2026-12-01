@@ -129,9 +129,8 @@ class BarangController extends Controller
         $pic = $barang->pic;
         $namaPic = $pic?->name ?? 'Belum ditentukan';
 
-        $gambar = $barang->foto
-            ? Storage::disk('public')->url($barang->foto)
-            : 'https://placehold.co/600x400/e7eefb/474835?text=Foto+Barang';
+        $gambar = $barang->foto_url
+            ?? 'https://placehold.co/600x400/e7eefb/474835?text=Foto+Barang';
 
         return [
             'nama' => $barang->nama,

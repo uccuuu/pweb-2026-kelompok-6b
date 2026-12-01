@@ -318,12 +318,12 @@
                     <label for="foto" id="dropzone"
                         class="flex min-h-52 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-outline-variant bg-surface-container-low p-5 text-center transition hover:border-secondary hover:bg-secondary/5">
                         <img id="previewFoto"
-    src="{{ $barang->foto ? asset('storage/' . $barang->foto) : '' }}"
+    src="{{ $barang->foto_url ?? '' }}"
     alt="Preview foto barang"
-    class="mb-3 {{ $barang->foto ? '' : 'hidden' }} max-h-48 w-full rounded-xl object-contain">
+    class="mb-3 {{ $barang->foto_url ? '' : 'hidden' }} max-h-48 w-full rounded-xl object-contain">
                         <span id="ikonUpload"
-    class="material-symbols-outlined mb-3 text-4xl text-secondary {{ $barang->foto ? 'hidden' : '' }}">add_a_photo</span>
-                        <span id="teksUpload" class="text-sm font-bold text-on-surface">{{ $barang->foto ? 'Foto saat ini — klik untuk mengganti' : 'Klik untuk memilih foto' }}</span>
+    class="material-symbols-outlined mb-3 text-4xl text-secondary {{ $barang->foto_url ? 'hidden' : '' }}">add_a_photo</span>
+                        <span id="teksUpload" class="text-sm font-bold text-on-surface">{{ $barang->foto_url ? 'Foto saat ini — klik untuk mengganti' : 'Klik untuk memilih foto' }}</span>
                         <span class="mt-1 text-xs text-on-surface-variant">PNG, JPG, atau WEBP · Maksimal 5 MB</span>
                     </label>
                     <input type="file" id="foto" name="foto" accept="image/png,image/jpeg,image/webp" class="hidden">

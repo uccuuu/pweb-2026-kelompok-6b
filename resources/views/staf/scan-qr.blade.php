@@ -188,9 +188,9 @@
                             <div class="flex flex-col items-center gap-4 rounded-xl bg-surface-container-low p-4 sm:flex-row sm:items-start">
 
                                 <div class="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-2 shadow-sm">
-                                    @if ($barang->foto)
+                                    @if ($barang->foto_url)
                                         <img
-                                            src="{{ asset('storage/' . $barang->foto) }}"
+                                            src="{{ $barang->foto_url }}"
                                             alt="{{ $barang->nama }}"
                                             class="h-full w-full rounded-lg object-contain"
                                         >

@@ -203,8 +203,8 @@
 
                                     <div class="flex items-center gap-3.5 min-w-0">
 
-                                        @if ($barang?->foto)
-                                            <img src="{{ asset('storage/' . $barang->foto) }}" alt="{{ $barang->nama }}"
+                                        @if ($barang?->foto_url)
+                                            <img src="{{ $barang->foto_url }}" alt="{{ $barang->nama }}"
                                                 class="w-14 h-14 rounded-2xl object-cover shrink-0">
                                         @else
                                             <div

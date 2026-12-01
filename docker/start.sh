@@ -21,4 +21,8 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     php artisan migrate --force --no-interaction
 fi
 
+if [ "${RUN_DEMO_SEEDER:-false}" = "true" ]; then
+    php artisan db:seed --class=DemoDataSeeder --force --no-interaction
+fi
+
 exec apache2-foreground
