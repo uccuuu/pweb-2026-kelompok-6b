@@ -9,7 +9,7 @@
 @section('title', 'Edit Profil - Inventra')
 
 @section('content')
-<main class="mx-auto w-full max-w-7xl px-4 sm:px-6 pb-24 lg:pb-16 pt-4 lg:pt-20 lg:px-10">
+<main class="mx-auto w-full max-w-7xl px-4 sm:px-6 pb-16 pt-8 lg:pt-12 lg:px-10">
 
     {{-- Breadcrumb --}}
 <div class="mx-auto mb-6 w-full max-w-xl">

@@ -196,10 +196,29 @@ class PhaseOneIntegrationTest extends TestCase
         ]);
         $otherStaf = $this->createStaf(null, ['name' => 'Staf Lain']);
 
-        // Staf dapat membuka halaman profil staf
+        // Staf dapat membuka halaman profil staf tanpa navbar
         $editPage = $this->actingAs($staf)->get(route('staf.profil.edit'));
         $editPage->assertStatus(200);
         $editPage->assertSee(route('staf.profil.update'));
+        $editPage->assertDontSee('<nav', false);
+        $editPage->assertDontSee('<header', false);
+
+        // Admin juga membuka halaman profil admin tanpa navbar
+        $admin = $this->createAdmin();
+        $adminEditPage = $this->actingAs($admin)->get(route('admin.profil.edit'));
+        $adminEditPage->assertStatus(200);
+        $adminEditPage->assertDontSee('<nav', false);
+        $adminEditPage->assertDontSee('<header', false);
+
+        // Halaman Scan QR Staf memiliki elemen lengkap agar kamera dapat diaktifkan
+        $scanPage = $this->actingAs($staf)->get(route('staf.scan-qr'));
+        $scanPage->assertStatus(200);
+        $scanPage->assertSee('id="qr-reader"', false);
+        $scanPage->assertSee('id="btn-start-camera"', false);
+        $scanPage->assertSee('id="btn-switch-camera"', false);
+        $scanPage->assertSee('id="scanner-status"', false);
+        $scanPage->assertSee('id="kode"', false);
+        $scanPage->assertSee('id="manual-search-form"', false);
 
         // Staf diblokir dari profil admin
         $this->actingAs($staf)->get(route('admin.profil.edit'))->assertStatus(403);

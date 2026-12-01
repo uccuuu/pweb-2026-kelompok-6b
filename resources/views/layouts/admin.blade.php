@@ -27,7 +27,7 @@
     );"
 >
 
-    @if (request()->is('admin/*'))
+    @if (request()->is('admin/*') && ! request()->routeIs('admin.profil.*'))
         @include('components.admin.header')
     @endif
 

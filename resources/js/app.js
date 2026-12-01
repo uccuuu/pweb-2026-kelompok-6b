@@ -201,16 +201,18 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-// QR Code Scanner - Halaman Staf
+// QR Code Scanner - Halaman Staf & Publik
 document.addEventListener('DOMContentLoaded', () => {
     const readerElement = document.getElementById('qr-reader');
     const startButton = document.getElementById('btn-start-camera');
-    const statusElement = document.getElementById('scanner-status');
+    const switchButton = document.getElementById('btn-switch-camera');
+    const statusTextElement = document.getElementById('scanner-status-text');
+    const statusElement = statusTextElement || document.getElementById('scanner-status');
     const kodeInput = document.getElementById('kode');
     const searchForm = document.getElementById('manual-search-form');
 
     // Jalankan hanya pada halaman Scan QR
-    if (!readerElement || !startButton || !statusElement || !kodeInput || !searchForm) {
+    if (!readerElement || !startButton || !kodeInput || !searchForm) {
         return;
     }
 
@@ -218,9 +220,78 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let isRunning = false;
     let isProcessing = false;
+    let availableCameras = [];
+    let currentCameraIndex = 0;
 
     const updateStatus = (message) => {
-        statusElement.textContent = message;
+        if (statusElement) {
+            statusElement.textContent = message;
+        }
+    };
+
+    const setSwitchButtonState = (enabled) => {
+        if (!switchButton) return;
+        switchButton.disabled = !enabled;
+        switchButton.classList.toggle('cursor-not-allowed', !enabled);
+        switchButton.classList.toggle('opacity-60', !enabled);
+        switchButton.classList.toggle('cursor-pointer', enabled);
+        switchButton.classList.toggle('hover:bg-surface-container-high', enabled);
+    };
+
+    const scannerConfig = {
+        fps: 10,
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 4 / 3,
+    };
+
+    const onDecodeSuccess = async (decodedText) => {
+        if (isProcessing) return;
+
+        isProcessing = true;
+        kodeInput.value = decodedText;
+
+        updateStatus('QR Code berhasil dibaca!');
+
+        try {
+            await scanner.stop();
+        } catch (error) {
+            console.error('Gagal menghentikan kamera:', error);
+        }
+
+        searchForm.submit();
+    };
+
+    const startCameraWithFallback = async (preferredCameraId = null) => {
+        if (preferredCameraId) {
+            await scanner.start(preferredCameraId, scannerConfig, onDecodeSuccess, () => {});
+            return;
+        }
+
+        try {
+            await scanner.start({ facingMode: 'environment' }, scannerConfig, onDecodeSuccess, () => {});
+            return;
+        } catch (envError) {
+            console.warn('Kamera belakang tidak tersedia, mencoba kamera lain:', envError);
+        }
+
+        const cameras = await Html5Qrcode.getCameras();
+        if (!cameras || cameras.length === 0) {
+            throw new Error('Tidak ada kamera yang terdeteksi pada perangkat.');
+        }
+
+        availableCameras = cameras;
+        currentCameraIndex = 0;
+        await scanner.start(cameras[0].id, scannerConfig, onDecodeSuccess, () => {});
+    };
+
+    const refreshCameraList = async () => {
+        try {
+            const cameras = await Html5Qrcode.getCameras();
+            availableCameras = cameras || [];
+            setSwitchButtonState(isRunning && availableCameras.length > 1);
+        } catch {
+            setSwitchButtonState(false);
+        }
     };
 
     startButton.addEventListener('click', async () => {
@@ -230,6 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 scanner.clear();
 
                 isRunning = false;
+                setSwitchButtonState(false);
                 startButton.innerHTML = `
                     <span class="material-symbols-outlined text-lg">photo_camera</span>
                     Aktifkan Kamera
@@ -246,33 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             updateStatus('Meminta izin kamera...');
 
-            await scanner.start(
-                { facingMode: 'environment' },
-                {
-                    fps: 10,
-                    qrbox: { width: 250, height: 250 },
-                    aspectRatio: 4 / 3,
-                },
-                async (decodedText) => {
-                    if (isProcessing) return;
-
-                    isProcessing = true;
-                    kodeInput.value = decodedText;
-
-                    updateStatus('QR Code berhasil dibaca!');
-
-                    try {
-                        await scanner.stop();
-                    } catch (error) {
-                        console.error('Gagal menghentikan kamera:', error);
-                    }
-
-                    searchForm.submit();
-                },
-                () => {
-                    // Tidak perlu menampilkan pesan untuk setiap frame tanpa QR.
-                }
-            );
+            await startCameraWithFallback();
 
             isRunning = true;
 
@@ -282,9 +328,12 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             updateStatus('Kamera aktif - arahkan ke QR Code');
+            await refreshCameraList();
         } catch (error) {
             console.error('Gagal mengaktifkan kamera:', error);
 
+            isRunning = false;
+            setSwitchButtonState(false);
             updateStatus('Kamera gagal diaktifkan');
 
             alert(
@@ -292,4 +341,23 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         }
     });
+
+    if (switchButton) {
+        switchButton.addEventListener('click', async () => {
+            if (!isRunning || availableCameras.length < 2) return;
+
+            try {
+                updateStatus('Mengganti kamera...');
+                await scanner.stop();
+                scanner.clear();
+
+                currentCameraIndex = (currentCameraIndex + 1) % availableCameras.length;
+                await startCameraWithFallback(availableCameras[currentCameraIndex].id);
+                updateStatus('Kamera aktif - arahkan ke QR Code');
+            } catch (error) {
+                console.error('Gagal mengganti kamera:', error);
+                updateStatus('Gagal mengganti kamera');
+            }
+        });
+    }
 });

@@ -35,9 +35,9 @@
                             </span>
                         </div>
 
-                        <span class="flex items-center gap-2 rounded-full bg-surface-container-low px-3 py-1.5 text-label-md text-on-surface-variant">
+                        <span id="scanner-status" class="flex items-center gap-2 rounded-full bg-surface-container-low px-3 py-1.5 text-label-md text-on-surface-variant">
                             <span class="material-symbols-outlined text-lg text-secondary">videocam</span>
-                            Kamera Perangkat
+                            <span id="scanner-status-text">Kamera belum aktif</span>
                         </span>
                     </div>
 
@@ -89,9 +89,10 @@
                         </button>
 
                         <button
+                            id="btn-switch-camera"
                             type="button"
                             disabled
-                            class="flex cursor-not-allowed items-center gap-2 rounded-full bg-surface-container-low px-4 py-3 text-label-md text-on-surface-variant opacity-60"
+                            class="flex cursor-not-allowed items-center gap-2 rounded-full bg-surface-container-low px-4 py-3 text-label-md text-on-surface-variant opacity-60 transition"
                         >
                             <span class="material-symbols-outlined text-lg">flip_camera_ios</span>
                             Beralih Kamera

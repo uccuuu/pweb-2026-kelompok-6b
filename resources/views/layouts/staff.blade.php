@@ -78,7 +78,9 @@
 
 <body class="min-h-screen bg-gradient-to-br from-[#C9D8DE] via-[#EFF1D7] to-[#D7E5E1] text-[#151C27] antialiased overflow-x-hidden pb-20 lg:pb-0">
 
-    @include('components.staff.header')
+    @unless (request()->routeIs('staf.profil.*'))
+        @include('components.staff.header')
+    @endunless
 
     @yield('content')
 
