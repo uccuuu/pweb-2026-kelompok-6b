@@ -6,8 +6,6 @@ use App\Models\Barang;
 use App\Models\Kategori;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -15,32 +13,6 @@ use Tests\TestCase;
 class KategoriTest extends TestCase
 {
     use RefreshDatabase;
-
-    private string $viewStubPath;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->viewStubPath = storage_path('framework/testing/view-stubs');
-        $kategoriViewDir = $this->viewStubPath.'/admin/kategori';
-        File::ensureDirectoryExists($kategoriViewDir);
-
-        File::put($kategoriViewDir.'/index.blade.php', 'kategori-index');
-        File::put($kategoriViewDir.'/create.blade.php', 'kategori-create');
-        File::put($kategoriViewDir.'/edit.blade.php', 'kategori-edit');
-
-        View::addLocation($this->viewStubPath);
-    }
-
-    protected function tearDown(): void
-    {
-        if (File::isDirectory($this->viewStubPath)) {
-            File::deleteDirectory($this->viewStubPath);
-        }
-
-        parent::tearDown();
-    }
 
     private function createAdmin(): User
     {
@@ -93,11 +65,37 @@ class KategoriTest extends TestCase
     public function test_admin_can_render_index_create_and_edit_pages(): void
     {
         $admin = $this->createAdmin();
-        $kategori = Kategori::create(['nama' => 'Elektronik']);
+        $kategori = Kategori::create([
+            'nama' => 'Elektronik',
+            'deskripsi' => 'Perangkat elektronik kantor',
+        ]);
 
-        $this->actingAs($admin)->get(route('admin.kategori.index'))->assertStatus(200);
-        $this->actingAs($admin)->get(route('admin.kategori.create'))->assertStatus(200);
-        $this->actingAs($admin)->get(route('admin.kategori.edit', $kategori))->assertStatus(200);
+        $this->actingAs($admin)
+            ->get(route('admin.kategori.index'))
+            ->assertStatus(200)
+            ->assertSee('Kategori Barang')
+            ->assertSee('Elektronik')
+            ->assertSee('Perangkat elektronik kantor')
+            ->assertDontSee('KAT-ELK')
+            ->assertSee(route('admin.kategori.create'), false)
+            ->assertSee(route('admin.kategori.edit', $kategori), false)
+            ->assertSee(route('admin.kategori.destroy', $kategori), false)
+            ->assertSee(route('admin.unit-kerja.index'), false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.kategori.create'))
+            ->assertStatus(200)
+            ->assertSee('Tambah Kategori Barang')
+            ->assertSee(route('admin.kategori.store'), false)
+            ->assertSee(route('admin.unit-kerja.index'), false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.kategori.edit', $kategori))
+            ->assertStatus(200)
+            ->assertSee('Edit Kategori Barang')
+            ->assertSee('Elektronik')
+            ->assertSee(route('admin.kategori.update', $kategori), false)
+            ->assertSee(route('admin.unit-kerja.index'), false);
     }
 
     public function test_index_provides_ordered_kategoris_with_barangs_count_and_query_string(): void
