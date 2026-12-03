@@ -99,17 +99,14 @@ php artisan test
 
 ## Anggota Tim (Kelompok 6B)
 
-*(Lengkapi nama lengkap, NIM, dan peran resmi masing-masing anggota sebelum pengumpulan final.)*
-
-| No | Nama | NIM | Peran |
-| :--- | :--- | :--- | :--- |
-| 1 | *(Isi Nama Anggota 1)* | *(Isi NIM)* | Project Manager |
-| 2 | *(Isi Nama Anggota 2)* | *(Isi NIM)* | Backend Developer |
-| 3 | *(Isi Nama Anggota 3)* | *(Isi NIM)* | Backend Developer |
-| 4 | *(Isi Nama Anggota 4)* | *(Isi NIM)* | Frontend / UI Developer |
-| 5 | *(Isi Nama Anggota 5)* | *(Isi NIM)* | Frontend / UI Developer |
-| 6 | *(Isi Nama Anggota 6)* | *(Isi NIM)* | Database & QA Engineer |
-| 7 | *(Isi Nama Anggota 7 / opsional jika 6 orang)* | *(Isi NIM)* | Dokumentasi & DevOps |
+| No | Nama | Peran |
+| :---: | :--- | :--- |
+| 1 | Nadiah Alya Khirani | Project Manager |
+| 2 | Andi Muh. Daffa' Dermawan | Backend Developer |
+| 3 | Muh. Yusuf Ma'ruf | Frontend/UI Developer |
+| 4 | Elok Humairo' | Frontend/UI Developer |
+| 5 | Rafeiyah Najmi Asylah | Database dan QA Engineer |
+| 6 | Ahmad Ali Khatib | Dokumentasi dan DevOps |
 
 ---
 
